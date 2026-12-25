@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>TOOT LAB — Feed Pip, hear the science of farts</title>
-  <meta name="description" content="A free fart simulator that teaches digestion: feed Pip beans, eggs or soda, follow the meal through a 3D body, hear a different sound every time and learn exactly why it sounded and smelled that way.">
+  <title>TOOT LAB — Feed Pip, hear the science of farts and burps</title>
+  <meta name="description" content="A free fart simulator that teaches digestion: feed Pip 36 foods, follow the meal through a 3D body, hear 26 kinds of toots and burps, and learn exactly why they sounded and smelled that way.">
   <meta name="theme-color" content="#ffcf4a">
   <meta property="og:image" content="https://nguyenlamha26-design.github.io/toot-lab/rendus/partage.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -19,11 +19,11 @@
   <meta name="author" content="Lam Ha Nguyen">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TOOT LAB">
-  <meta property="og:title" content="TOOT LAB — Feed Pip, hear the science of farts">
-  <meta property="og:description" content="A free fart simulator that teaches digestion: feed Pip beans, eggs or soda, follow the meal through a 3D body, hear a different sound every time and learn exactly why it sounded and smelled that way.">
+  <meta property="og:title" content="TOOT LAB — Feed Pip, hear the science of farts and burps">
+  <meta property="og:description" content="A free fart simulator that teaches digestion: feed Pip 36 foods, follow the meal through a 3D body, hear 26 kinds of toots and burps, and learn exactly why they sounded and smelled that way.">
   <meta property="og:url" content="https://nguyenlamha26-design.github.io/toot-lab/">
   <meta property="og:locale" content="en_CA">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"TOOT LAB","url":"https://nguyenlamha26-design.github.io/toot-lab/","description":"A free fart simulator that teaches digestion: feed Pip beans, eggs or soda, follow the meal through a 3D body, hear a different sound every time and learn exactly why it sounded and smelled that way.","inLanguage":["en"],"applicationCategory":"EducationalApplication","operatingSystem":"Web","browserRequirements":"Navigateur web récent","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"},"author":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"creator":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"isPartOf":{"@type":"WebSite","name":"Univers créatif de Lam Ha","url":"https://nguyenlamha26-design.github.io/univers-creatif/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"TOOT LAB","url":"https://nguyenlamha26-design.github.io/toot-lab/","description":"A free fart simulator that teaches digestion: feed Pip 36 foods, follow the meal through a 3D body, hear 26 kinds of toots and burps, and learn exactly why they sounded and smelled that way.","inLanguage":["en"],"applicationCategory":"EducationalApplication","operatingSystem":"Web","browserRequirements":"Navigateur web récent","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"},"author":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"creator":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"isPartOf":{"@type":"WebSite","name":"Univers créatif de Lam Ha","url":"https://nguyenlamha26-design.github.io/univers-creatif/"}}</script>
   <link rel="sitemap" type="application/xml" href="https://nguyenlamha26-design.github.io/toot-lab/sitemap.xml">
   <!-- SEO:fin -->
 </head>
@@ -50,9 +50,9 @@
         <div class="view" id="view-eat">
           <h2 tabindex="-1">What will Pip eat?</h2>
           <p>Pick up to four foods. Each one changes the gas, the sound and the smell.</p>
+          <div class="chips" id="aisles" role="group" aria-label="Show"></div>
           <div id="shelf" role="group" aria-label="Foods"></div>
-          <p id="fact" aria-live="polite">Tap a food to find out what it does.</p>
-          <div class="actions"><button type="button" class="main" id="eat" disabled>Eat it</button><button type="button" id="surprise">Surprise menu</button></div>
+          <div class="dock"><p id="fact" aria-live="polite">Tap a food to find out what it does.</p><div class="actions"><button type="button" class="main" id="eat" disabled>Eat it</button><button type="button" id="surprise">Surprise menu</button></div></div>
           <fieldset class="body"><legend>Pip’s body today</legend>
             <label><input type="checkbox" id="opt-lactase" checked> Digests lactose well</label>
             <label><input type="checkbox" id="opt-fast"> Eats too fast</label>
@@ -67,13 +67,29 @@
         </div>
 
         <div class="view" id="view-toot" hidden>
+          <fieldset class="seats way"><legend class="sr">Which way out?</legend>
+            <label><input type="radio" name="way" value="toot" checked><span>Toot</span></label>
+            <label><input type="radio" name="way" value="burp"><span>Burp</span></label>
+          </fieldset>
           <h2 tabindex="-1" id="toot-title">Ready to toot</h2>
           <div class="tank"><span id="tank-text"></span><span class="bar"><i id="tank-bar"></i></span></div>
           <div class="actions"><button type="button" class="main big" id="toot">Let it out</button><button type="button" id="see" hidden>See why</button><button type="button" id="again">New meal</button></div>
           <label class="check"><input type="checkbox" id="auto" checked> Let Pip’s body decide</label>
-          <label class="slide" for="tight"><span>Exit muscle</span><input type="range" id="tight" min="0" max="100" value="40" aria-describedby="tight-ends"><small id="tight-ends"><span>relaxed, low note</span><span>squeezed, high note</span></small></label>
+          <label class="slide" for="tight"><span id="tight-name">Exit muscle</span><input type="range" id="tight" min="0" max="100" value="40" aria-describedby="tight-ends"><small id="tight-ends"><span>relaxed, low note</span><span>squeezed, high note</span></small></label>
           <label class="slide" for="push"><span>Push</span><input type="range" id="push" min="0" max="100" value="40" aria-describedby="push-ends"><small id="push-ends"><span>gentle, quiet</span><span>strong, loud</span></small></label>
-          <fieldset class="seats"><legend>Pip is</legend>
+          <fieldset class="seats"><legend>While the gas leaves, the muscle</legend>
+            <label><input type="radio" name="move" value="steady" checked><span>Stays still</span></label>
+            <label><input type="radio" name="move" value="loosen"><span>Lets go</span></label>
+            <label><input type="radio" name="move" value="tighten"><span>Closes up</span></label>
+            <label><input type="radio" name="move" value="wobble"><span>Wobbles</span></label>
+            <label><input type="radio" name="move" value="encore"><span>Stops and restarts</span></label>
+          </fieldset>
+          <fieldset class="seats" id="mouths" hidden><legend>Pip’s mouth is</legend>
+            <label><input type="radio" name="mouth" value="open" checked><span>Open</span></label>
+            <label><input type="radio" name="mouth" value="closed"><span>Closed</span></label>
+            <label><input type="radio" name="mouth" value="wide"><span>Wide open</span></label>
+          </fieldset>
+          <fieldset class="seats" id="seats"><legend>Pip is</legend>
             <label><input type="radio" name="seat" value="standing" checked><span>Standing</span></label>
             <label><input type="radio" name="seat" value="cushion"><span>On a cushion</span></label>
             <label><input type="radio" name="seat" value="chair"><span>On a wooden bench</span></label>
@@ -81,7 +97,7 @@
           <div id="result" hidden>
             <p id="announce" class="sr" role="status"></p>
             <div class="head"><h3 id="kind"></h3><button type="button" id="replay">Play again</button></div>
-            <canvas id="wave" role="img" aria-label="Sound wave of this toot"></canvas>
+            <canvas id="wave" role="img" aria-label="Sound wave"></canvas>
             <h4>Why it sounded like that</h4>
             <dl id="why"></dl>
             <h4>What was in the gas</h4>
@@ -96,7 +112,7 @@
 
     <section class="band pink" id="sound-lab">
       <h2>Two muscles and a flutter</h2>
-      <p class="lead">The sound does not come from the gas. It comes from the skin at the exit, which flaps open and shut as gas rushes past, dozens or hundreds of times a second. Change one thing at a time and listen.</p>
+      <p class="lead">The sound does not come from the gas. It comes from a ring of muscle that flaps open and shut as gas rushes past, dozens or hundreds of times a second. There is one at each end, so a burp and a toot are cousins. Change one thing at a time and listen.</p>
       <div class="pairs" id="pairs"></div>
     </section>
 
@@ -124,6 +140,11 @@
           <li><a href="https://vivo.colostate.edu/hbooks/pathphys/digestion/largegut/flatus.html">Colorado State University: flatus and methane</a></li>
           <li><a href="https://experts.umn.edu/en/publications/identification-of-gases-responsible-for-the-odour-of-human-flatus/">Gases responsible for the odour of flatus (1998)</a></li>
           <li><a href="https://pubmed.ncbi.nlm.nih.gov/11101476/">Dietary meat and sulphide in the large intestine (2000)</a></li>
+          <li><a href="https://theconversation.com/why-do-burps-make-noise-121959">The Conversation: why burps make noise</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7590068">Belching: a review (2020)</a></li>
+          <li><a href="https://www.monashfodmap.com/about-fodmap-and-ibs/high-and-low-fodmap-foods">Monash University: which foods hold poorly absorbed sugars</a></li>
+          <li><a href="https://monashfodmap.com/blog/avocado-and-fodmaps-a-smashing-new-discovery">Monash University: perseitol in avocado</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6100591">Sulphur compounds in durian</a></li>
           <li><a href="https://lpi.oregonstate.edu/mic/food-beverages/cruciferous-vegetables">Linus Pauling Institute: cruciferous vegetables</a></li>
           <li><a href="https://www.cuh.nhs.uk/patient-information/resistant-starch">Cambridge University Hospitals: resistant starch</a></li>
           <li><a href="https://pubmed.ncbi.nlm.nih.gov/24840380/">Transit times measured by capsule (2014)</a></li>
