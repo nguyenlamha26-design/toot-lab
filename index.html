@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TOOT LAB — Feed Pip, hear the science of farts</title>
+  <meta name="description" content="A free fart simulator that teaches digestion: feed Pip beans, eggs or soda, follow the meal through a 3D body, hear a different sound every time and learn exactly why it sounded and smelled that way.">
+  <meta name="theme-color" content="#ffcf4a">
+  <meta property="og:image" content="https://nguyenlamha26-design.github.io/toot-lab/rendus/partage.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="rendus/favicon.png">
+  <link rel="apple-touch-icon" href="rendus/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- SEO:debut -->
+  <link rel="canonical" href="https://nguyenlamha26-design.github.io/toot-lab/">
+  <meta name="author" content="Lam Ha Nguyen">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TOOT LAB">
+  <meta property="og:title" content="TOOT LAB — Feed Pip, hear the science of farts">
+  <meta property="og:description" content="A free fart simulator that teaches digestion: feed Pip beans, eggs or soda, follow the meal through a 3D body, hear a different sound every time and learn exactly why it sounded and smelled that way.">
+  <meta property="og:url" content="https://nguyenlamha26-design.github.io/toot-lab/">
+  <meta property="og:locale" content="en_CA">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"TOOT LAB","url":"https://nguyenlamha26-design.github.io/toot-lab/","description":"A free fart simulator that teaches digestion: feed Pip beans, eggs or soda, follow the meal through a 3D body, hear a different sound every time and learn exactly why it sounded and smelled that way.","inLanguage":["en"],"applicationCategory":"EducationalApplication","operatingSystem":"Web","browserRequirements":"Navigateur web récent","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"},"author":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"creator":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"isPartOf":{"@type":"WebSite","name":"Univers créatif de Lam Ha","url":"https://nguyenlamha26-design.github.io/univers-creatif/"}}</script>
+  <link rel="sitemap" type="application/xml" href="https://nguyenlamha26-design.github.io/toot-lab/sitemap.xml">
+  <!-- SEO:fin -->
+</head>
+<body>
+  <a class="skip" href="#panel">Skip to the food shelf</a>
+  <main>
+    <div id="lab">
+      <section id="stage" aria-label="Pip, with a window onto the digestive system">
+        <h1><img src="rendus/logo.webp" alt="TOOT LAB" width="1200" height="360"></h1>
+        <div id="pip" class="calme">
+          <img id="seat" alt="" hidden>
+          <img id="body" src="rendus/pip/calme.webp" alt="Pip, a round blue character. A window in the belly shows the digestive organs." width="960" height="1280">
+          <img id="organ" alt="" hidden>
+          <canvas id="food" aria-hidden="true"></canvas>
+        </div>
+        <img id="plant" src="rendus/scene/plant-fresh.webp" alt="" width="420" height="420">
+        <div id="clouds" aria-hidden="true"></div>
+        <p id="word" aria-hidden="true"></p>
+        <p id="clock" hidden></p>
+        <div id="volume"><button type="button" id="mute" aria-pressed="false">Sound on</button><label class="sr" for="vol">Volume</label><input type="range" id="vol" min="0" max="100" value="80"></div>
+      </section>
+
+      <section id="panel" tabindex="-1" aria-label="Controls">
+        <div class="view" id="view-eat">
+          <h2 tabindex="-1">What will Pip eat?</h2>
+          <p>Pick up to four foods. Each one changes the gas, the sound and the smell.</p>
+          <div id="shelf" role="group" aria-label="Foods"></div>
+          <p id="fact" aria-live="polite">Tap a food to find out what it does.</p>
+          <div class="actions"><button type="button" class="main" id="eat" disabled>Eat it</button><button type="button" id="surprise">Surprise menu</button></div>
+          <fieldset class="body"><legend>Pip’s body today</legend>
+            <label><input type="checkbox" id="opt-lactase" checked> Digests lactose well</label>
+            <label><input type="checkbox" id="opt-fast"> Eats too fast</label>
+            <label><input type="checkbox" id="opt-methane"> Has methane-making microbes, like about 1 adult in 3</label>
+          </fieldset>
+        </div>
+
+        <div class="view" id="view-trip" hidden>
+          <ol id="dots" aria-hidden="true"></ol>
+          <div id="stop" aria-live="polite"><h2 id="stop-name" tabindex="-1"></h2><p class="time" id="stop-time"></p><p id="stop-text"></p><p class="now" id="stop-now"></p></div>
+          <div class="actions"><button type="button" class="main" id="next">Next stop</button><button type="button" id="skip">Skip to the gas</button></div>
+        </div>
+
+        <div class="view" id="view-toot" hidden>
+          <h2 tabindex="-1" id="toot-title">Ready to toot</h2>
+          <div class="tank"><span id="tank-text"></span><span class="bar"><i id="tank-bar"></i></span></div>
+          <div class="actions"><button type="button" class="main big" id="toot">Let it out</button><button type="button" id="see" hidden>See why</button><button type="button" id="again">New meal</button></div>
+          <label class="check"><input type="checkbox" id="auto" checked> Let Pip’s body decide</label>
+          <label class="slide" for="tight"><span>Exit muscle</span><input type="range" id="tight" min="0" max="100" value="40" aria-describedby="tight-ends"><small id="tight-ends"><span>relaxed, low note</span><span>squeezed, high note</span></small></label>
+          <label class="slide" for="push"><span>Push</span><input type="range" id="push" min="0" max="100" value="40" aria-describedby="push-ends"><small id="push-ends"><span>gentle, quiet</span><span>strong, loud</span></small></label>
+          <fieldset class="seats"><legend>Pip is</legend>
+            <label><input type="radio" name="seat" value="standing" checked><span>Standing</span></label>
+            <label><input type="radio" name="seat" value="cushion"><span>On a cushion</span></label>
+            <label><input type="radio" name="seat" value="chair"><span>On a wooden bench</span></label>
+          </fieldset>
+          <div id="result" hidden>
+            <p id="announce" class="sr" role="status"></p>
+            <div class="head"><h3 id="kind"></h3><button type="button" id="replay">Play again</button></div>
+            <canvas id="wave" role="img" aria-label="Sound wave of this toot"></canvas>
+            <h4>Why it sounded like that</h4>
+            <dl id="why"></dl>
+            <h4>What was in the gas</h4>
+            <div id="mix"></div>
+            <h4>What the food did</h4>
+            <ul id="foods"></ul>
+          </div>
+          <details id="found"><summary></summary><ul id="kinds"></ul></details>
+        </div>
+      </section>
+    </div>
+
+    <section class="band pink" id="sound-lab">
+      <h2>Two muscles and a flutter</h2>
+      <p class="lead">The sound does not come from the gas. It comes from the skin at the exit, which flaps open and shut as gas rushes past, dozens or hundreds of times a second. Change one thing at a time and listen.</p>
+      <div class="pairs" id="pairs"></div>
+    </section>
+
+    <section class="band blue" id="digestion">
+      <h2>From bite to toot</h2>
+      <p class="lead">The whole trip takes from about half a day to three days. Gas joins in twice: air you swallow at the top, and gas that bacteria make near the end.</p>
+      <ol id="tour"></ol>
+    </section>
+
+    <section class="band cream" id="facts">
+      <h2>Perfectly normal</h2>
+      <ul class="numbers">
+        <li><b>10 to 20</b> toots a day is typical for a healthy person.</li>
+        <li><b>About 700 ml</b> of gas a day was the middle value in one study of ten volunteers whose diet included beans.</li>
+        <li><b>Mostly odourless.</b> The smell comes from traces of sulphur gases.</li>
+      </ul>
+      <p>Beans, vegetables, fruit and whole grains feed helpful bacteria, so a bit of gas is no reason to avoid them. Adding fibre slowly gives your gut time to adapt. See a health professional if gas comes with lasting pain, blood, weight loss you cannot explain, or a change in bowel habits that does not go away.</p>
+      <details><summary>Sources, and what is simplified</summary>
+        <p>Gas amounts, pitch and the smell score come from a small model made for this page. They compare foods with each other and do not measure a real person. Every sound is computed on your device from the pressure, muscle and moisture values, with no recordings.</p>
+        <ul>
+          <li><a href="https://www.niddk.nih.gov/health-information/digestive-diseases/gas-digestive-tract/eating-diet-nutrition">NIDDK: diet and gas in the digestive tract</a></li>
+          <li><a href="https://www.hopkinsmedicine.org/healthlibrary/conditions/adult/digestive_disorders/gas_in_the_digestive_tract_85,P00369">Johns Hopkins Medicine: gas in the digestive tract</a></li>
+          <li><a href="https://www.merckmanuals.com/professional/gastrointestinal-disorders/symptoms-of-gastrointestinal-disorders/gas-related-complaints">Merck Manual: how often gas is passed</a></li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/1648028/">Normal flatus production in healthy volunteers (1991)</a></li>
+          <li><a href="https://vivo.colostate.edu/hbooks/pathphys/digestion/largegut/flatus.html">Colorado State University: flatus and methane</a></li>
+          <li><a href="https://experts.umn.edu/en/publications/identification-of-gases-responsible-for-the-odour-of-human-flatus/">Gases responsible for the odour of flatus (1998)</a></li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/11101476/">Dietary meat and sulphide in the large intestine (2000)</a></li>
+          <li><a href="https://lpi.oregonstate.edu/mic/food-beverages/cruciferous-vegetables">Linus Pauling Institute: cruciferous vegetables</a></li>
+          <li><a href="https://www.cuh.nhs.uk/patient-information/resistant-starch">Cambridge University Hospitals: resistant starch</a></li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/24840380/">Transit times measured by capsule (2014)</a></li>
+          <li><a href="https://whyy.org/segments/there-is-physics-in-every-fart/">WHYY: there is physics in every fart</a></li>
+        </ul>
+      </details>
+    </section>
+  </main>
+  <footer><p>Made in Blender by Lam Ha Nguyen. <a href="https://nguyenlamha26-design.github.io/univers-creatif/">More creations in the Creative Universe</a></p></footer>
+
+  <script src="rendus/trajet.js"></script>
+  <script src="science.js"></script>
+  <script src="sound.js"></script>
+  <script src="app.js"></script>
+  <script defer src="https://nguyenlamha26-design.github.io/univers-creatif/compteur.js" data-site="toot-lab"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+// TOOT LAB — foods, digestion stops and the simplified gas model.
+// Numbers are illustrative: they rank foods against each other, they do not measure a real person.
+// ferment: ml of gas made by colon bacteria · air: ml swallowed · fizz: CO2 bubbles · sulfur 0–10 · water: how much water is pulled in, 0–1 · urge: how hard it hurries things, 0–1
+const FOODS = {
+  beans:    { name: 'Beans', ferment: 210, air: 8, sulfur: 2, water: .15, fuel: 'raffinose', why: 'Beans are the richest source of raffinose, a sugar humans have no enzyme for. It reaches the large intestine whole, and bacteria feast on it.' },
+  broccoli: { name: 'Broccoli', ferment: 105, air: 6, sulfur: 6, water: .1, fuel: 'raffinose and fibre', why: 'Broccoli brings raffinose and fibre for volume, plus sulphur compounds that bacteria can turn into smelly gases.' },
+  cabbage:  { name: 'Cabbage', ferment: 125, air: 6, sulfur: 6.5, water: .12, fuel: 'raffinose and fibre', why: 'Cabbage is broccoli’s cousin: raffinose for gas, sulphur compounds for scent.' },
+  onion:    { name: 'Onion', ferment: 110, air: 4, sulfur: 5, water: .15, fuel: 'fructans and fructose', why: 'Onions hold fructans, chains of fructose that we cannot cut. Bacteria can, and they make gas doing it.' },
+  garlic:   { name: 'Garlic', ferment: 60, air: 2, sulfur: 7, water: .05, fuel: 'fructans', why: 'A little garlic carries a lot of fructans and sulphur compounds: modest volume, bold perfume.' },
+  egg:      { name: 'Egg', ferment: 6, air: 4, sulfur: 8, water: 0, fuel: '', why: 'Eggs make very little gas. But their protein is rich in sulphur, so what does come out can be strong.' },
+  steak:    { name: 'Steak', ferment: 10, air: 6, sulfur: 7.5, water: 0, fuel: '', why: 'Protein makes little gas. In a small study, eating more meat led to more sulphide in the large intestine: less wind, more whiff.' },
+  milk:     { name: 'Milk', ferment: 14, air: 6, sulfur: 1.5, water: .05, lactose: 1, fuel: 'lactose', why: 'Milk sugar, lactose, needs an enzyme called lactase. With plenty of it, milk is quiet. With little, lactose reaches the bacteria.' },
+  icecream: { name: 'Ice cream', ferment: 20, air: 14, sulfur: 1, water: .08, lactose: .7, fuel: 'lactose', why: 'Lactose again, whipped up with sugar and air. Quiet or rowdy depending on your lactase.' },
+  cheese:   { name: 'Aged cheese', ferment: 5, air: 4, sulfur: 5.5, water: 0, lactose: .04, fuel: '', why: 'Ageing uses up nearly all the lactose, so even people low on lactase often manage it. The protein still brings sulphur.' },
+  soda:     { name: 'Soda', ferment: 45, air: 22, fizz: 1, sulfur: 0, water: .12, fuel: 'fructose', why: 'Most of the fizz comes back up as a burp. If it is sweetened with fructose, some of that sugar can travel on to the bacteria.' },
+  gum:      { name: 'Sugar-free gum', ferment: 60, air: 95, sulfur: 0, water: .4, fuel: 'sorbitol', why: 'Chewing makes you swallow air, and the sweetener sorbitol is only partly absorbed. It also draws water into the gut.' },
+  apple:    { name: 'Apple', ferment: 80, air: 8, sulfur: .5, water: .2, fuel: 'fructose, sorbitol and fibre', why: 'Apples combine fructose, sorbitol and fibre. A healthy snack, and a musical one.' },
+  prunes:   { name: 'Prunes', ferment: 105, air: 3, sulfur: .5, water: .85, urge: .25, fuel: 'sorbitol and fibre', why: 'Prunes are loaded with sorbitol. It pulls water into the gut, which softens everything and makes gas bubble through liquid.' },
+  bread:    { name: 'Bread', ferment: 65, air: 12, sulfur: 1.5, water: .02, fuel: 'fructans', why: 'Wheat contains fructans. A slice is mild, a whole sandwich adds up.' },
+  rice:     { name: 'White rice', ferment: 6, air: 4, sulfur: .5, water: 0, fuel: '', why: 'Fresh white rice is absorbed almost completely in the small intestine, so very little is left for bacteria.' },
+  potato:   { name: 'Potato', ferment: 45, air: 5, sulfur: .8, water: .02, fuel: 'resistant starch', why: 'Some potato starch resists digestion, more so when it has been cooked and then cooled. That part gets fermented.' },
+  chili:    { name: 'Chilli', ferment: 25, air: 10, sulfur: 1, water: .45, urge: .75, fuel: 'fibre', why: 'Capsaicin, the hot molecule, can speed up the gut. Things arrive in a hurry, with more push behind them.' },
+};
+
+// What the meal does inside this body
+function digest(ids, body) {
+  const L = ids.map((i) => FOODS[i]), sum = (k) => L.reduce((s, f) => s + (f[k] || 0), 0), top = (k) => Math.max(0, ...L.map((f) => f[k] || 0));
+  const lactose = sum('lactose'), missed = body.lactase ? 0 : lactose;
+  const ferment = sum('ferment') + missed * 170;
+  const swallowed = 12 + sum('air') + (body.fast ? 60 : 0);
+  const water = Math.min(1, top('water') + sum('water') * .15 + missed * .55);
+  const h2 = ferment * (body.methane ? .2 : .52), ch4 = body.methane ? ferment * .4 : 0, co2 = ferment * (body.methane ? .4 : .48);
+  const parts = { Nitrogen: swallowed * .93 + 14, Hydrogen: h2, 'Carbon dioxide': co2 + 5, Methane: ch4, Oxygen: swallowed * .07 };
+  const gas = Object.values(parts).reduce((a, b) => a + b, 0), sulfur = top('sulfur') + (sum('sulfur') - top('sulfur')) * .25;
+  const smell = Math.max(0, Math.min(10, sulfur * Math.pow(150 / (gas + 60), .22)));
+  return { gas, left: gas, parts, swallowed, ferment, water, smell, urge: top('urge'), fizz: top('fizz'), missed, lactose, ids: [...ids] };
+}
+
+// How the body lets it go when the sliders are on Auto
+function bodyResponse(g, luck) {
+  const share = Math.min(1, g.left / 420);
+  return { push: clamp(.14 + share * .72 + g.urge * .4 + (luck[0] - .5) * .1, .05, 1), tight: clamp(.24 + share * .58 - g.water * .28 + g.urge * .12 + (luck[1] - .5) * .42, .03, .97) };
+}
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+// From gas and muscles to a sound
+function makeToot(g, set, seat, luck) {
+  const { push, tight } = set, ml = Math.min(g.left, 22 + 105 * (.35 + push * .65) * (.6 + luck[2] * .5));
+  const silent = push < .28 && tight < .3, flow = 25 + push * 85 * (1.15 - tight * .55);
+  const pitch = 52 * Math.pow(8.5, tight) * (.86 + push * .28), bursts = silent ? 1 : clamp(1 + Math.round((g.swallowed - 25) / 32 + luck[3] * .9), 1, 7);
+  const t = { ml, push, tight, silent, pitch, bursts, water: g.water, seat, dur: clamp(ml / flow * (silent ? 1.5 : 1), .28, 3.2), smell: g.smell, seed: Math.floor(luck[4] * 1e9) };
+  t.kind = silent ? 'drifter' : t.water > .5 ? 'bubbler' : bursts >= 4 ? 'popcorn' : pitch > 235 ? 'squeaker' : pitch > 125 ? (push > .5 ? 'trumpet' : 'kazoo') : push > .5 ? 'thunder' : 'mumble';
+  return t;
+}
+const KINDS = {
+  drifter:  { name: 'The Silent Drifter', word: 'pfffff…' },
+  mumble:   { name: 'The Mumble', word: 'brrp' },
+  kazoo:    { name: 'The Kazoo', word: 'prrrt' },
+  trumpet:  { name: 'The Trumpet', word: 'BRAAAAP!' },
+  thunder:  { name: 'The Thunder', word: 'BRRRROOOM' },
+  squeaker: { name: 'The Squeaker', word: 'fweeeeet!' },
+  popcorn:  { name: 'The Popcorn', word: 'prt-prt-prt-prt!' },
+  bubbler:  { name: 'The Bubbler', word: 'blub-blurrrb' },
+};
+
+// Why it sounded like that
+function explain(t, g) {
+  const foods = (k, min) => g.ids.filter((i) => (FOODS[i][k] || 0) >= min).map((i) => FOODS[i].name.toLowerCase());
+  const and = (L) => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1];
+  const smelly = foods('sulfur', 5), wet = foods('water', .35), airy = foods('air', 20);
+  if (g.missed > .3) wet.push('undigested lactose');
+  const R = [];
+  if (t.silent) R.push(['Pitch', 'None', 0, 'The gas slipped out slowly through a relaxed opening. The skin never started to flap, and without a vibration there is no note.']);
+  else R.push(['Pitch', `${Math.round(t.pitch)} Hz, ${t.pitch > 235 ? 'high' : t.pitch > 110 ? 'middle' : 'low'}`, clamp(Math.log(t.pitch / 45) / Math.log(12), 0, 1), t.tight > .62 ? 'The ring of muscle was squeezed tight. Like the stretched neck of a balloon, a tight opening flaps faster, and faster flapping means a higher note.' : t.tight > .33 ? 'The muscle was half relaxed, so the opening flapped at a middling speed.' : 'The muscle was relaxed. Loose, heavy skin flaps slowly, and slow flapping makes a low rumble.']);
+  R.push(['Loudness', t.silent ? 'Barely a hiss' : t.push > .66 ? 'Loud' : t.push > .4 ? 'Medium' : 'Soft', t.silent ? .06 : t.push, t.push > .66 ? `High pressure drove the gas out fast.${g.urge > .5 ? ' The chilli hurried the gut along.' : g.gas > 250 ? ' A big build-up of gas was pushing from behind.' : ''} Faster gas shakes the opening harder.` : t.push > .4 ? 'Medium pressure, medium speed, medium volume.' : 'With little pressure behind it, the gas moved gently and had no force to make noise.']);
+  R.push(['Length', `${t.dur.toFixed(1)} s for ${Math.round(t.ml)} ml`, clamp(t.dur / 3, 0, 1), t.dur > 1.5 ? 'Plenty of gas, let out through a narrow gap, takes time.' : 'A small amount of gas, or a fast exit, is over quickly.']);
+  R.push(['Texture', t.water > .5 ? 'Bubbly' : t.bursts > 3 ? 'Stuttering' : t.silent ? 'Smooth' : t.water > .2 ? 'A bit moist' : 'Dry', Math.max(t.water, (t.bursts - 1) / 6), t.water > .5 ? `Water was drawn into the gut by ${and(wet) || 'the meal'}. Gas pushing through liquid breaks into bubbles.` : t.bursts > 3 ? `Swallowed air ${airy.length ? `from ${and(airy)} ` : ''}travelled as separate pockets, so it left in separate bursts.` : t.silent ? 'One slow, steady stream of gas.' : 'The gas left as one pocket, so the sound held together.']);
+  if (t.seat !== 'standing') R.push(['Seat', t.seat === 'cushion' ? 'Muffled' : 'Amplified', t.seat === 'cushion' ? .2 : .85, t.seat === 'cushion' ? 'Foam soaks up high frequencies first, so only the dull part gets through.' : 'A hard seat cannot soak up sound. The wood shakes too, like the body of a guitar.']);
+  R.push(['Smell', `${t.smell.toFixed(1)} out of 10`, t.smell / 10, t.smell >= 5 ? `Bacteria turned sulphur${smelly.length ? ` from the ${and(smelly)}` : ''} into gases such as hydrogen sulphide. They are a tiny trace of the total, but your nose is very sensitive to them.` : t.smell >= 2 ? 'A little sulphur in the meal, so just a hint.' : 'Almost no sulphur here. Nitrogen, hydrogen, carbon dioxide and methane have no smell at all.']);
+  return R;
+}
+
+// The trip, stop by stop
+const STOPS = [
+  { id: 'mouth', name: 'Mouth', time: 'about a minute', path: 'mouth', text: () => 'Teeth grind the food and saliva starts to break down starch. Every swallow also takes a little air down with it.', now: (g, b) => b.fast ? 'Pip is gulping, so extra air goes down too.' : g.ids.includes('gum') ? 'All that chewing keeps Pip swallowing air.' : 'Pip chews calmly, so not much air goes down.' },
+  { id: 'oesophagus', name: 'Oesophagus', time: 'about 10 seconds', path: 'oesophagus', text: () => 'A muscular tube squeezes the food downwards in waves. This is peristalsis, and it would work even upside down.', now: () => 'The same kind of squeeze will move gas along later.' },
+  { id: 'stomach', name: 'Stomach', time: '2 to 5 hours', path: 'stomach', text: () => 'Acid and churning turn the meal into a soup called chyme. Enzymes start on the protein.', now: (g) => g.fizz ? 'The fizz rises to the top and escapes the short way: a burp!' : g.swallowed > 60 ? 'Some of the swallowed air escapes as a small burp.' : 'The meal waits here before it is let through, little by little.', burp: (g) => g.fizz || g.swallowed > 60 },
+  { id: 'small-intestine', name: 'Small intestine', time: '2 to 6 hours', path: 'small', text: () => 'With help from the liver and pancreas, enzymes cut food into tiny pieces that pass into the blood. Most nutrients are absorbed here.', now: (g, b) => { const F = [...new Set(g.ids.filter((i) => FOODS[i].fuel && FOODS[i].fuel !== 'lactose').map((i) => FOODS[i].fuel))].slice(0, 2); if (g.missed > .3) F.unshift('lactose'); return F.length ? `Not absorbed: ${F.join('; ')}. ${F.length > 1 ? 'These carry' : 'This carries'} on to the bacteria.` : b.lactase && g.lactose > .3 ? 'Pip has plenty of lactase, so the lactose is cut up and absorbed.' : 'Nearly everything is absorbed, so the bacteria get very little.'; } },
+  { id: 'colon', name: 'Large intestine', time: '10 to 59 hours', path: 'colon', text: () => 'Trillions of bacteria eat what we could not digest. This is fermentation, and its by-product is gas. Water is absorbed here too.', now: (g, b) => `${Math.round(g.ferment)} ml of gas made by bacteria.${b.methane && g.ferment > 40 ? ' Pip’s microbes turn some of the hydrogen into methane.' : ''}${g.smell >= 5 ? ' Sulphur is becoming smelly hydrogen sulphide.' : ''}` },
+  { id: 'rectum', name: 'Rectum', time: 'whenever you like', path: 'rectum', text: () => 'Sensitive nerves here can tell gas from solids. Two rings of muscle guard the exit: one works on its own, the other is yours to control.', now: (g) => `${Math.round(g.gas)} ml is waiting. Set the muscles, then let it out.` },
+];
+if (typeof module !== 'undefined') module.exports = { FOODS, digest, bodyResponse, makeToot, explain, KINDS, STOPS };

@@ -1,0 +1,138 @@
+// TOOT LAB — the simulation: meal, trip, toot, explanation.
+{
+const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('toot-lab-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('toot-lab-' + k, JSON.stringify(v)); } catch { /* private mode */ } } };
+const plate = []; let gas = null, stop = 0, last = null, luck = null, found = new Set(store.get('found', []).filter((k) => KINDS[k])), timers = [], volume = store.get('volume', .8), muted = false;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const later = (f, ms) => timers.push(setTimeout(f, ms));
+const roll = () => Array.from({ length: 5 }, Math.random);
+const FACES = ['calme', 'mange', 'force', 'soulage', 'choc']; FACES.forEach((f) => { new Image().src = `rendus/pip/${f}.webp`; });
+const face = (f) => { $('#body').src = `rendus/pip/${f}.webp`; };
+const sound = (t) => { const d = playToot(t, muted ? 0 : volume); return d; };
+
+// ---- meal
+for (const [id, f] of Object.entries(FOODS)) {
+  const b = el('button', { type: 'button', id: 'food-' + id }, el('img', { src: `rendus/food/${id}.webp`, alt: '', width: 320, height: 320, loading: 'lazy' }), f.name);
+  b.setAttribute('aria-pressed', 'false'); b.onclick = () => pick(id); $('#shelf').append(b);
+}
+function pick(id) {
+  const i = plate.indexOf(id);
+  if (i >= 0) plate.splice(i, 1); else if (plate.length === 4) { $('#fact').textContent = 'Pip’s plate is full. Tap a chosen food to take it off.'; return; } else plate.push(id);
+  $('#fact').textContent = i >= 0 ? `${FOODS[id].name} is off the plate.` : FOODS[id].why; refreshPlate();
+}
+function refreshPlate() {
+  for (const k in FOODS) $('#food-' + k).setAttribute('aria-pressed', plate.includes(k));
+  $('#eat').disabled = !plate.length; $('#eat').textContent = plate.length > 1 ? `Eat these ${plate.length} foods` : 'Eat it';
+}
+$('#surprise').onclick = () => { plate.length = 0; const K = Object.keys(FOODS), n = 2 + Math.floor(Math.random() * 2); while (plate.length < n) { const k = K[Math.floor(Math.random() * K.length)]; if (!plate.includes(k)) plate.push(k); } refreshPlate(); $('#fact').textContent = 'On the menu: ' + plate.map((k) => FOODS[k].name.toLowerCase()).join(', ') + '.'; };
+const body = () => ({ lactase: $('#opt-lactase').checked, fast: $('#opt-fast').checked, methane: $('#opt-methane').checked });
+
+function show(id, focus) {
+  for (const v of document.querySelectorAll('.view')) v.hidden = v.id !== id;
+  if (matchMedia('(max-width:820px)').matches) scrollTo({ top: 0, behavior: 'instant' }); else if (scrollY > 0) $('#lab').scrollIntoView({ behavior: 'instant' });
+  if (focus) $(focus).focus({ preventScroll: true });
+}
+
+// ---- trip
+STOPS.forEach(() => $('#dots').append(el('li')));
+$('#eat').onclick = () => { gas = digest(plate, body()); stop = 0; show('view-trip', '#stop-name'); drawStop(); };
+$('#next').onclick = () => { if (++stop < STOPS.length) drawStop(); else arrive(); };
+$('#skip').onclick = () => { stop = STOPS.length; arrive(); };
+function drawStop() {
+  const s = STOPS[stop], b = body(); timers.forEach(clearTimeout); timers = [];
+  $('#stop-name').textContent = s.name; $('#stop-time').textContent = 'Takes ' + s.time; if (s.id === 'rectum') $('#stop-time').textContent = 'Leaves ' + s.time;
+  $('#stop-text').textContent = s.text(); $('#stop-now').textContent = s.now(gas, b); $('#next').textContent = stop === STOPS.length - 1 ? 'To the controls' : 'Next stop';
+  [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i <= stop)); $('#clock').hidden = false; $('#clock').textContent = `Stop ${stop + 1} of ${STOPS.length}`;
+  organ(s.id === 'mouth' ? null : s.id); face(s.id === 'mouth' ? 'mange' : 'calme'); travel(s.path);
+  if (s.burp && s.burp(gas)) later(() => { face('mange'); word('BUUURP!', 1.3); sound({ burp: true, dur: .75, pitch: 82, push: .7, tight: .3, water: .22, bursts: 1, seat: 'standing', seed: 7 }); later(() => face('soulage'), 900); }, 1500);
+}
+function organ(id) { const o = $('#organ'); o.hidden = !id; if (id) o.src = `rendus/organs/${id}.webp`; $('#pip').classList.toggle('focus', !!id); }
+function arrive() { timers.forEach(clearTimeout); timers = []; organ(null); face('force'); $('#clock').hidden = true; travel('rectum', true); $('#result').hidden = $('#see').hidden = true; luck = roll(); show('view-toot', '#toot-title'); tank(); auto(); later(() => face('calme'), 1400); }
+
+// ---- controls
+function tank() {
+  const l = Math.round(gas.left), done = l < 12; $('#tank-text').textContent = done ? 'All gone. Pip feels light.' : `${l} ml of gas waiting`; $('#tank-bar').style.width = Math.min(100, gas.left / Math.max(gas.gas, 1) * 100) + '%';
+  $('#toot').disabled = done; $('#toot-title').textContent = done ? 'Empty!' : gas.left > 250 ? 'Pressure is high!' : 'Ready to toot';
+}
+function auto() { if (!$('#auto').checked || !gas) return; const r = bodyResponse(gas, luck); $('#tight').value = r.tight * 100; $('#push').value = r.push * 100; }
+$('#auto').onchange = auto; for (const id of ['tight', 'push']) $('#' + id).oninput = () => { $('#auto').checked = false; };
+const seat = () => $('[name=seat]:checked').value;
+for (const r of document.querySelectorAll('[name=seat]')) r.onchange = () => { const s = seat(), i = $('#seat'); i.hidden = s === 'standing'; if (s !== 'standing') i.src = `rendus/scene/${s}.webp`; };
+$('#again').onclick = () => { timers.forEach(clearTimeout); timers = []; gas = null; travel(null); face('calme'); $('#pip').className = ''; $('#plant').src = 'rendus/scene/plant-fresh.webp'; show('view-eat', '#view-eat h2'); };
+
+// ---- toot
+$('#toot').onclick = () => {
+  if (!gas) return; timers.forEach(clearTimeout); timers = [];
+  const t = last = makeToot(gas, { tight: $('#tight').value / 100, push: $('#push').value / 100 }, seat(), luck); t.gas = gas;
+  gas.left -= t.ml; perform(t); report(t); tank(); luck = roll(); auto();
+};
+$('#see').onclick = () => { const r = $('#result'), m = matchMedia('(max-width:820px)').matches ? $('#stage').offsetHeight : 0; scrollTo({ top: r.getBoundingClientRect().top + scrollY - m, behavior: calm.matches ? 'instant' : 'smooth' }); $('#kind').tabIndex = -1; $('#kind').focus({ preventScroll: true }); };
+$('#replay').onclick = () => last && perform(last);
+function perform(t) {
+  const ms = t.dur * 1000; sound(t); face(t.silent ? 'calme' : 'force'); $('#pip').className = t.silent ? '' : t.push > .6 ? 'go' : 'strain'; word(KINDS[t.kind].word, Math.max(1.3, t.dur + .4)); puffs(t);
+  if (navigator.vibrate && !t.silent) try { navigator.vibrate(t.bursts > 1 ? Array.from({ length: t.bursts * 2 - 1 }, (_, i) => i % 2 ? 40 : ms / t.bursts - 40) : ms); } catch { /* not allowed */ }
+  later(() => { $('#pip').className = ''; face(t.smell >= 6.5 ? 'choc' : 'soulage'); if (t.smell >= 6) $('#plant').src = 'rendus/scene/plant-wilted.webp'; }, ms); later(() => face(gas && gas.left < 12 ? 'soulage' : 'calme'), ms + 2600);
+}
+function word(w, d) { const e = $('#word'); e.classList.remove('on'); e.textContent = w; e.style.setProperty('--d', d + 's'); void e.offsetWidth; e.classList.add('on'); }
+function puffs(t) {
+  const box = $('#clouds'); box.textContent = ''; const n = Math.round(3 + t.ml / 14), W = $('#stage').clientWidth, p = $('#pip'), size = W * (.07 + t.ml / 1300);
+  for (let i = 0; i < n; i++) {
+    const side = i % 3 === 0 ? -1 : 1, im = el('img', { src: `rendus/scene/puff${t.smell >= 4 && i % 4 ? '-smelly' : ''}.webp`, alt: '' }), z = size * (.6 + Math.random() * .8);
+    im.style.cssText = `width:${z}px;left:${p.offsetLeft + side * p.offsetWidth * .2}px;top:${p.offsetTop + p.offsetHeight * .84}px;--x:${side * W * (.1 + Math.random() * .3)}px;--y:${-W * (Math.random() * .2 - .03)}px;--d:${1.8 + Math.random() * 1.4}s;animation-delay:${i / n * t.dur}s`; box.append(im);
+  }
+}
+function report(t) {
+  const g = t.gas, k = KINDS[t.kind]; $('#result').hidden = $('#see').hidden = false; $('#kind').textContent = k.name; const why = explain(t, g);
+  $('#announce').textContent = `${k.name}. ${why.map((r) => `${r[0]}: ${r[1]}`).join('. ')}.`;
+  $('#why').replaceChildren(...why.map(([a, b, v, c]) => { const i = el('i'); i.style.width = Math.max(2, v * 100) + '%'; return el('div', {}, el('dt', {}, el('span', { textContent: a }), el('span', { textContent: b })), el('dd', {}, el('span', { className: 'bar' }, i), c)); }));
+  const C = { Nitrogen: '#5b8df6', Hydrogen: '#d8331a', 'Carbon dioxide': '#e0679a', Methane: '#8f9a22', Oxygen: '#1f3f9e' }, P = Object.entries(g.parts).filter((p) => p[1] / g.gas > .004).sort((a, b) => b[1] - a[1]);
+  $('#mix').replaceChildren(...P.map(([n, v]) => { const i = el('i'), q = v / g.gas * 100; i.style.cssText = `width:${q}%;--c:${C[n]}`; return el('div', {}, el('span', { textContent: n }), el('span', { className: 'bar' }, i), el('b', { textContent: q < 1 ? '<1%' : Math.round(q) + '%' })); }), el('p', { textContent: 'Nitrogen and oxygen are swallowed air. The rest is mostly made by bacteria. Sulphur gases are far too small a share to draw.' }));
+  $('#foods').replaceChildren(...g.ids.map((i) => el('li', {}, el('img', { src: `rendus/food/${i}.webp`, alt: '' }), el('span', { textContent: FOODS[i].why }))));
+  found.add(t.kind); store.set('found', [...found]); collection(); drawWave(t.wave);
+}
+function drawWave(d) {
+  const c = $('#wave'), r = devicePixelRatio || 1, w = c.width = c.clientWidth * r, h = c.height = c.clientHeight * r, x = c.getContext('2d'); x.fillStyle = getComputedStyle(c).color; const n = Math.floor(w / (4 * r));
+  let top = .02; const P = Array.from({ length: n }, (_, i) => { let m = 0; for (let j = Math.floor(i / n * d.length); j < (i + 1) / n * d.length; j++) m = Math.max(m, Math.abs(d[j])); top = Math.max(top, m); return m; });
+  P.forEach((m, i) => { const H = Math.max(2 * r, m / Math.max(top, .25) * h * .84); x.fillRect(i * 4 * r, (h - H) / 2, 2.6 * r, H); });
+}
+addEventListener('resize', () => { if (last && last.wave && !$('#result').hidden) drawWave(last.wave); });
+function collection() { const K = Object.entries(KINDS); $('#found summary').textContent = `Toots discovered: ${found.size} of ${K.length}`; $('#kinds').replaceChildren(...K.map(([k, v]) => el('li', { className: found.has(k) ? '' : 'no', textContent: found.has(k) ? v.name : 'Not heard yet' }))); }
+
+// ---- food and gas travelling through the window
+const cv = $('#food'), cx = cv.getContext('2d'); let route = null, t0 = 0, resting = false, raf = 0;
+const pics = {}; const pic = (k) => pics[k] || (pics[k] = Object.assign(new Image(), { src: `rendus/food/${k}.webp`, onload: () => paint() }));
+function travel(path, still) { route = path; resting = !!still; t0 = performance.now(); if (path === 'mouth') plate.forEach(pic); cancelAnimationFrame(raf); if (calm.matches || !path) paint(); else raf = requestAnimationFrame(loop); }
+function loop() { paint(); if (route && !document.hidden) raf = requestAnimationFrame(loop); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && route && !calm.matches) { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); } });
+const at = (P, u) => { const f = Math.max(0, Math.min(1, u)) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(f)), k = f - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * k, P[i][1] + (P[i + 1][1] - P[i][1]) * k]; };
+function dot(x, y, r, c, ring) { cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fillStyle = c; cx.fill(); if (ring) { cx.lineWidth = Math.max(1, r * .22); cx.strokeStyle = ring; cx.stroke(); } }
+function bubbles(P, amount, time, w, h) { const n = Math.min(34, Math.round(amount / 11)); for (let i = 0; i < n; i++) { const u = (i + .5) / n, [x, y] = at(P, u + Math.sin(time * .7 + i * 2.1) * .012), r = w * (.007 + .0055 * ((i * 7) % 5) / 4) * (1 + .15 * Math.sin(time * 2 + i)); dot(x * w + Math.sin(i * 9) * w * .012, y * h + Math.cos(i * 5) * h * .008, r, '#f6ffb0d0', '#6b7a12'); } }
+function paint() {
+  const r = Math.min(2, devicePixelRatio || 1), W = Math.round(cv.clientWidth * r), H = Math.round(cv.clientHeight * r); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } cx.clearRect(0, 0, W, H); if (!route || !gas) return;
+  const s = calm.matches ? 1.6 : (performance.now() - t0) / 1000, time = calm.matches ? 0 : performance.now() / 1000, P = PATHS[route];
+  if (route === 'mouth') { plate.forEach((k, i) => { const u = (s - i * .55) / .9; if (!calm.matches && (u < 0 || u > 1)) return; const v = calm.matches ? 0 : u, im = pic(k), z = W * .24 * (1 - v * .6); if (im.complete && im.naturalWidth) cx.drawImage(im, W * ((.08 + (calm.matches ? i * .22 : 0)) * (1 - v) + .5 * v) - z / 2 + (calm.matches ? W * .1 : 0), H * (.4 * (1 - v) + .285 * v - Math.sin(v * Math.PI) * .12) - z / 2, z, z); }); return; }
+  if (route === 'colon' || route === 'rectum') bubbles(PATHS.colon, gas.left, time, W, H);
+  if (resting) return;
+  const n = route === 'oesophagus' ? 4 : 9, col = { oesophagus: '#8c3b1c', stomach: '#ffd98a', small: '#ffe39a', colon: '#7a4320', rectum: '#7a4320' }[route];
+  for (let i = 0; i < n; i++) { const lead = Math.min(1, s / 2.2), u = route === 'oesophagus' ? (s * .6 + i * .07) % 1.15 : Math.max(0, lead - i * (route === 'stomach' ? .11 : .055)); if (u > 1) continue; const [x, y] = at(P, u), wob = Math.sin(time * 5 + i * 1.7); dot(x * W + (route === 'stomach' ? wob * W * .02 : 0), y * H + (route === 'stomach' ? Math.cos(time * 4 + i) * H * .012 : 0), W * (route === 'stomach' ? .017 : .013) * (1 + .12 * wob), col, '#3a1510'); }
+}
+addEventListener('resize', paint);
+
+// ---- learning sections
+const base = { dur: .95, bursts: 1, water: 0, push: .62, tight: .35, pitch: 118, seat: 'standing' };
+const PAIRS = [
+  ['balloon', 'Tight or loose?', 'Stretch a balloon’s neck and it squeals. Let it hang loose and it flaps slowly. The exit muscle does the same.', ['Loose', { tight: .08, pitch: 66 }], ['Tight', { tight: .9, pitch: 370 }]],
+  ['trumpet', 'Gentle or strong?', 'A trumpet player blows harder to play louder. More gas pressure shakes the opening more.', ['Gentle', { push: .12, dur: 1.2, pitch: 108 }], ['Strong', { push: 1, pitch: 136 }]],
+  ['prunes', 'Dry or wet?', 'Sorbitol, undigested lactose and chilli can leave more water in the gut. Gas bubbling through it sounds broken up.', ['Dry', {}], ['Wet', { water: .9, tight: .2, pitch: 88 }]],
+  ['cushion', 'Soft or hard seat?', 'Foam swallows high frequencies. Wood vibrates along and makes everyone turn around.', ['Cushion', { seat: 'cushion' }], ['Bench', { seat: 'chair' }]],
+];
+$('#pairs').append(...PAIRS.map(([img, h, p, ...ab]) => el('div', { className: 'pair' }, el('img', { src: `rendus/${FOODS[img] ? 'food' : 'scene'}/${img}.webp`, alt: '', loading: 'lazy' }), el('div', {}, el('h3', { textContent: h }), el('p', { textContent: p }), el('div', {}, ...ab.map(([n, o]) => { const b = el('button', { type: 'button', textContent: n }); b.setAttribute('aria-label', `Hear it: ${n.toLowerCase()}`); b.onclick = () => sound({ ...base, ...o, seed: 4242 }); return b; }))))));
+const TOUR = [['oesophagus', 'Mouth and oesophagus', 'About a minute'], ['stomach', 'Stomach', '2 to 5 hours'], ['liver', 'Liver, gallbladder, pancreas', 'Working all the while'], ['small-intestine', 'Small intestine', '2 to 6 hours'], ['colon', 'Large intestine', '10 to 59 hours'], ['rectum', 'Rectum and anus', 'Until it is a good moment']];
+const TEXT = { oesophagus: 'You chew, you swallow, and a wave of muscle carries the food down. A little air rides along.', stomach: 'Acid and churning make a soup. Extra air and fizz usually leave upwards, as a burp.', liver: 'They never touch the food. They send in bile, which breaks up fat, and enzymes, which cut everything into small pieces.', 'small-intestine': 'Sugars, protein and fat pass into the blood. What has no matching enzyme, like raffinose, moves on.', colon: 'Bacteria ferment the leftovers into useful fatty acids, and gas. Some gas goes into the blood and is breathed out. The rest heads for the exit.', rectum: 'Nerves check whether it is gas or something else. You relax the outer muscle, gas rushes out, and the opening flutters.' };
+$('#tour').append(...TOUR.map(([id, n, t]) => el('li', {}, el('img', { src: `rendus/organs/${id}-portrait.webp`, alt: '', loading: 'lazy' }), el('div', {}, el('h3', { textContent: n }), el('b', { textContent: t }), el('p', { textContent: TEXT[id] })))));
+
+// ---- volume
+const setVol = () => { $('#vol').value = volume * 100; $('#mute').textContent = muted || !volume ? 'Sound off' : 'Sound on'; $('#mute').setAttribute('aria-pressed', muted); if (gainNode) gainNode.gain.value = muted ? 0 : volume; };
+$('#vol').oninput = (e) => { volume = e.target.value / 100; muted = false; store.set('volume', volume); setVol(); }; $('#mute').onclick = () => { muted = !muted; setVol(); };
+setVol(); refreshPlate(); collection();
+}
