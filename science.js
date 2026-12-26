@@ -115,9 +115,9 @@ const BURPS = {
 function burpResponse(g, luck) { const s = Math.min(1, g.upLeft / 260); return { push: clamp(.2 + s * .7 + (luck[0] - .5) * .2, .05, 1), tight: clamp(.36 + s * .12 + (luck[1] - .5) * .6, .03, .97) }; }
 function makeBurp(g, set, mouth, luck) {
   const { push, tight } = set, ml = Math.min(g.upLeft, 14 + 90 * (.3 + push * .7) * (.6 + luck[2] * .5)), silent = push < .26 && tight < .4, move = silent ? 'steady' : set.move || autoMove(luck[5]);
-  const t = { burp: true, move, mouth, ml, push, tight, silent, pitch: 44 * Math.pow(4.6, tight) * (.88 + push * .24), bursts: !silent && g.fizz && luck[3] > .45 ? 3 : 1, water: g.fizz ? .3 : .16, seat: 'standing', dur: clamp(ml / (34 + push * 60) * (silent ? 1.4 : 1), .22, 2.4), smell: Math.min(4, g.smell * .35), seed: Math.floor(luck[4] * 1e9) };
+  const t = { burp: true, move, mouth, ml, push, tight, silent, pitch: 30 * Math.pow(3.2, tight) * (.88 + push * .24), bursts: !silent && g.fizz && luck[3] > .45 ? 3 : 1, water: g.fizz ? .3 : .16, seat: 'standing', dur: clamp(ml / (34 + push * 60) * (silent ? 1.4 : 1), .22, 2.4), smell: Math.min(4, g.smell * .35), seed: Math.floor(luck[4] * 1e9) };
   if (move === 'encore') t.dur += .4;
-  t.kind = silent ? 'hiss' : mouth === 'closed' ? 'polite' : move === 'encore' ? 'double' : move === 'wobble' ? 'opera' : t.bursts > 1 ? 'fizzer' : t.dur < .42 || t.pitch > 135 ? 'chirp' : t.push > .62 ? 'foghorn' : t.pitch < 74 ? 'croak' : 'classic';
+  t.kind = silent ? 'hiss' : mouth === 'closed' ? 'polite' : move === 'encore' ? 'double' : move === 'wobble' ? 'opera' : t.bursts > 1 ? 'fizzer' : t.dur < .42 || t.pitch > 78 ? 'chirp' : t.push > .62 ? 'foghorn' : t.pitch < 48 ? 'croak' : 'classic';
   return t;
 }
 const MOVE_TEXT = {
@@ -128,7 +128,7 @@ const MOVE_TEXT = {
 };
 function explainBurp(t, g) {
   const fizzy = g.ids.filter((i) => FOODS[i].fizz).map((i) => FOODS[i].name.toLowerCase()).join(' and '), R = [];
-  R.push(t.silent ? ['Pitch', 'None', 0, 'The gas slid past a relaxed throat too gently to make anything vibrate.'] : ['Pitch', `${Math.round(t.pitch)} Hz, ${t.pitch > 125 ? 'high for a burp' : t.pitch > 75 ? 'middle' : 'low'}`, clamp(Math.log(t.pitch / 35) / Math.log(7), 0, 1), t.tight > .6 ? 'The ring of muscle at the top of the food pipe was tight, so it fluttered fast.' : t.tight > .33 ? 'The ring of muscle at the top of the food pipe fluttered at a middling speed.' : 'The ring of muscle at the top of the food pipe was loose, so it fluttered slowly, with a croak.']);
+  R.push(t.silent ? ['Pitch', 'None', 0, 'The gas slid past a relaxed throat too gently to make anything vibrate.'] : ['Pitch', `${Math.round(t.pitch)} Hz, ${t.pitch > 70 ? 'high for a burp' : t.pitch > 46 ? 'middle' : 'low'}`, clamp(Math.log(t.pitch / 25) / Math.log(4.5), 0, 1), t.tight > .6 ? 'The ring of muscle at the top of the food pipe was tight, so it fluttered fast.' : t.tight > .33 ? 'The ring of muscle at the top of the food pipe fluttered at a middling speed.' : 'The ring of muscle at the top of the food pipe was loose, so it fluttered slowly, with a croak.']);
   if (MOVE_TEXT[t.move]) R.push(['Tune', MOVE_TEXT[t.move][0], .6, MOVE_TEXT[t.move][1]]);
   R.push(['Loudness', t.silent ? 'Barely a breath' : t.mouth === 'closed' ? 'Muffled' : t.push > .62 ? 'Loud' : t.push > .4 ? 'Medium' : 'Soft', t.silent ? .06 : t.push * (t.mouth === 'closed' ? .4 : t.mouth === 'wide' ? 1 : .75), t.push > .62 ? `Gas was packed behind the closed muscle${fizzy ? `, thanks to the ${fizzy}` : ''}. When it broke through, everything shook.` : 'Only a little pressure had built up, so the burst was mild.']);
   R.push(['Mouth', { closed: 'Closed', open: 'Open', wide: 'Wide open' }[t.mouth], { closed: .12, open: .55, wide: 1 }[t.mouth], { closed: 'Closed lips hold the sound in the throat and nose, so only a dull hum escapes.', open: 'Throat and mouth act like the body of an instrument and give the burp its “urp”.', wide: 'A wide mouth works like the bell of a trumpet: brighter and louder.' }[t.mouth]]);
