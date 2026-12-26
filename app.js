@@ -6,13 +6,13 @@ const plate = []; let gas = null, stop = 0, last = null, luck = null, found = ne
 const radio = (n) => $(`[name=${n}]:checked`).value, setRadio = (n, v) => { $(`[name=${n}][value=${v}]`).checked = true; };
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const later = (f, ms) => timers.push(setTimeout(f, ms));
-const roll = () => Array.from({ length: 6 }, Math.random);
+const roll = () => Array.from({ length: 8 }, Math.random);
 const FACES = ['calme', 'mange', 'force', 'soulage', 'choc']; FACES.forEach((f) => { new Image().src = `rendus/pip/${f}.webp`; });
 const face = (f) => { $('#body').src = `rendus/pip/${f}.webp`; };
 const sound = (t) => { const d = playToot(t, muted ? 0 : volume); return d; };
 
 // ---- meal
-const AISLES = { All: null, Vegetables: 'beans lentils broccoli cauliflower cabbage asparagus onion garlic mushrooms corn potato kimchi', Fruit: 'apple prunes watermelon mango banana avocado durian', Meals: 'pizza burger pho spaghetti sushi tacos curry concarne falafel hotdog poutine banhmi couscous salad pancakes bread rice oatmeal steak egg chili', 'Dairy and treats': 'milk yogurt cheese icecream soda sparkling gum popcorn' };
+const AISLES = { All: null, Vegetables: 'beans lentils broccoli cauliflower cabbage asparagus onion garlic mushrooms corn potato sprouts peas sweetpotato artichoke kimchi', Fruit: 'apple prunes watermelon mango banana avocado durian pear cherries pineapple strawberries', Meals: 'pizza burger pho ramen spaghetti sushi tacos curry concarne falafel hotdog poutine banhmi couscous salad pancakes bread rice oatmeal steak egg chili', 'Dairy and treats': 'milk yogurt cheese icecream soda sparkling coffee chocolate donut gum popcorn' };
 for (const [n, L] of Object.entries(AISLES)) { const b = el('button', { type: 'button', textContent: n }); b.setAttribute('aria-pressed', !L); b.onclick = () => { for (const c of $('#aisles').children) c.setAttribute('aria-pressed', c === b); for (const k in FOODS) $('#food-' + k).hidden = !!L && !L.split(' ').includes(k); }; $('#aisles').append(b); }
 for (const [id, f] of Object.entries(FOODS)) {
   const b = el('button', { type: 'button', id: 'food-' + id }, el('img', { src: `rendus/food/${id}.webp`, alt: '', width: 320, height: 320, loading: 'lazy' }), f.name);
@@ -132,12 +132,13 @@ function paint() {
 addEventListener('resize', paint);
 
 // ---- learning sections
-const base = { dur: .95, bursts: 1, water: 0, push: .62, tight: .35, pitch: 118, seat: 'standing' };
+const base = { dur: .95, bursts: 1, water: 0, push: .62, tight: .35, pitch: 92, seat: 'standing' };
 const PAIRS = [
-  ['balloon', 'Tight or loose?', 'Stretch a balloon’s neck and it squeals. Let it hang loose and it flaps slowly. The exit muscle does the same.', ['Loose', { tight: .08, pitch: 66 }], ['Tight', { tight: .9, pitch: 370 }]],
-  ['trumpet', 'Gentle or strong?', 'A trumpet player blows harder to play louder. More gas pressure shakes the opening more.', ['Gentle', { push: .12, dur: 1.2, pitch: 108 }], ['Strong', { push: 1, pitch: 136 }]],
+  ['balloon', 'Tight or loose?', 'Stretch a balloon’s neck and it squeals. Let it hang loose and it flaps slowly. The exit muscle does the same.', ['Loose', { tight: .08, pitch: 42 }], ['Tight', { tight: .9, pitch: 370 }]],
+  ['trumpet', 'Gentle or strong?', 'A trumpet player blows harder to play louder. More gas pressure shakes the opening more.', ['Gentle', { push: .12, dur: 1.2, pitch: 82 }], ['Strong', { push: 1, pitch: 104 }]],
   ['prunes', 'Dry or wet?', 'Sorbitol, undigested lactose and chilli can leave more water in the gut. Gas bubbling through it sounds broken up.', ['Dry', {}], ['Wet', { water: .9, tight: .2, pitch: 88 }]],
   ['whistle', 'Steady or sliding?', 'If the muscle moves while the gas is leaving, the note moves too, like a slide whistle.', ['Lets go', { move: 'loosen', dur: 1.3, pitch: 150, tight: .5 }], ['Closes up', { move: 'tighten', dur: 1.2, pitch: 140, tight: .5 }]],
+  ['popcorn', 'Even or ragged?', 'When both sides of the opening flap in step, you get a note. When they flap out of step, like popcorn, you get a tear.', ['Even', { rough: 0, pitch: 130, dur: 1.1 }], ['Ragged', { rough: 1, pitch: 95, push: .85, dur: 1.1 }]],
   ['sparkling', 'Burp: mouth closed or open?', 'A burp flutters at the top of the food pipe. Your throat and mouth then shape it, just as they shape your voice.', ['Closed', { burp: true, mouth: 'closed', pitch: 50, water: .16, tight: .3, push: .7 }], ['Wide open', { burp: true, mouth: 'wide', pitch: 50, water: .16, tight: .3, push: .9 }]],
   ['cushion', 'Soft or hard seat?', 'Foam swallows high frequencies. Wood vibrates along and makes everyone turn around.', ['Cushion', { seat: 'cushion' }], ['Bench', { seat: 'chair' }]],
 ];
