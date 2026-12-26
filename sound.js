@@ -1,45 +1,73 @@
 // TOOT LAB — every sound is computed, nothing is recorded.
-// Gas pressure pushes the opening apart, the muscle snaps it shut, again and again. Each opening lets out a puff of air:
-// puffs per second = pitch, size of each puff = loudness. The puffs then go through a few body resonances.
+// Real toots and burps are not steady notes: they are trains of small, uneven explosions. Pressure builds behind closed
+// muscle, forces it open, escapes, and the muscle slaps shut. The longer it stayed shut, the bigger the next puff.
+// 1. lay out the puffs one by one  2. draw the air flow, hiss and skin slap of each  3. body or throat resonances that move  4. a tiled room
 function synthToot(t, sr = 44100) {
-  let s = (t.seed || 1) >>> 0; const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
-  const n = Math.floor(sr * (t.dur + .18)), out = new Float32Array(n), nd = t.dur * sr;
-  // separate pockets of gas
-  const cuts = []; let acc = 0; for (let i = 0; i < t.bursts; i++) { acc += .6 + rnd() * .8; cuts.push(acc); }
-  const pockets = cuts.map((c, i) => [(i ? cuts[i - 1] : 0) / acc, c / acc, 1 + (rnd() - .5) * .22]);
-  const main = t.move === 'encore' ? 1 - Math.min(.45, .62 / t.dur) : 1, ts = t.dur;                      // encore: a main part, a pause, a little extra
-  let phase = 0, cyc = 1, odd = 1, skip = 1, open = .45, wander = 0, wanderTo = 0, prev = 0, bub = 0, bubF = 0, bubP = 0, lpN = 0, ki = 0;
-  for (let i = 0; i < nd; i++) {
-    const x = i / nd, extra = x > main, gapE = main < 1 ? (x - main) * ts : 0, k = pockets[ki < pockets.length - 1 && x >= pockets[ki][1] ? ++ki : ki], u = (x - k[0]) / (k[1] - k[0]), len = (k[1] - k[0]) * t.dur;
-    const gap = t.bursts > 1 ? Math.min(.05, len * .25) / len : 0;
-    let P = Math.min(1, u * len / .018) * Math.min(1, Math.max(0, 1 - gap - u) * len / .045);           // rise and release
-    P *= (1 - .45 * x) * (1 + .18 * wander);
-    if (main < 1) P = extra ? (gapE < .3 ? 0 : .75 * Math.min(1, (gapE - .3) / .012) * Math.min(1, Math.max(0, (1 - x) * ts / .05))) : P * Math.min(1, (main - x) * ts / .05);
-    if (t.silent) { const w = rnd() * 2 - 1; lpN += .22 * (w - lpN); out[i] = lpN * Math.sin(Math.PI * Math.min(1, x * 1.02)) * .5; if (i % 900 === 0) wanderTo = rnd() * 2 - 1; wander += .0006 * (wanderTo - wander); continue; }
-    if (i % 1800 === 0) wanderTo = rnd() * 2 - 1; wander += .0009 * (wanderTo - wander);
-    const m = t.move, end = m === 'loosen' ? 1.45 - .95 * x : m === 'tighten' ? .7 + 1.5 * x * x * x + .3 * x : m === 'wobble' ? 1 + .3 * Math.sin(x * ts * 2 * Math.PI * (t.burp ? 4.2 : 3.4)) : m === 'encore' ? (extra ? 1.5 : 1 - .1 * x) : t.tight > .6 ? 1 + .35 * x * x : 1 - .3 * x * x;                                           // a tight one ends in a squeak, a loose one sags
-    phase += t.pitch * k[2] * end * (.8 + .25 * P) * (1 + .13 * wander) * cyc / sr;
-    if (phase >= 1) { phase -= 1; cyc = 1 + (rnd() - .5) * (.1 + .5 * t.water + .12 * (1 - t.tight)); odd = -odd; if (t.burp) cyc *= 1 + .07 * odd; skip = rnd() < .03 + .3 * t.water ? .15 + .3 * rnd() : .8 + .3 * rnd(); open = .34 + .2 * (1 - t.tight) + .08 * rnd();
-      if (t.water > .3 && rnd() < t.water * .3) { bub = .9; bubF = 260 + 620 * rnd(); bubP = 0; } }
-    const a = phase < open ? Math.pow(Math.sin(Math.PI * phase / open), 1.4) * skip * (t.burp ? 1 + .22 * odd : 1) * P : 0;              // opening
-    const puff = (a - prev) * sr / (t.pitch * 9); prev = a;                                                // what reaches the ear is the change in flow
-    bubF *= 1.00004; bubP += bubF / sr; bub *= 1 - 26 / sr;
-    out[i] = puff * .8 + a * .35 + (rnd() * 2 - 1) * a * (.1 + .16 * t.push) + Math.sin(bubP * 2 * Math.PI) * bub * .5 * t.water * P;
+  let s = (t.seed || 1) >>> 0; const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296), gauss = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.7;
+  const D = t.dur, nd = Math.floor(D * sr), n = nd + Math.floor(.42 * sr), TAU = 2 * Math.PI, clip = (x, a, b) => Math.max(a, Math.min(b, x));
+  let out = new Float32Array(n); const exc = new Float32Array(n);
+  const drift = (rate) => { const G = Array.from({ length: Math.ceil((D + .6) * rate) + 4 }, gauss); return (x) => { const p = Math.max(0, x) * rate, i = Math.floor(p), f = p - i, k = f * f * (3 - 2 * f); return (G[i] || 0) * (1 - k) + (G[i + 1] || 0) * k; }; };
+  const slow = drift(3), mid = drift(9), fast = drift(24), rough = drift(4.5), body = drift(2.5), swell = drift(7);
+
+  // pockets of gas, separated by short closures
+  const pockets = []; if (t.move === 'encore') { const a = Math.max(D * .5, D - .62); pockets.push([0, a, 1, 1], [a + .24 + rnd() * .08, D, 1.35 + rnd() * .3, .7]); }
+  else { let c = 0; const w = Array.from({ length: t.bursts }, () => .45 + rnd()), W = w.reduce((a, b) => a + b, 0); w.forEach((v, i) => { const L = v / W * D, gap = i < t.bursts - 1 ? Math.min(L * .4, .025 + rnd() * .07) : 0; pockets.push([c, c + L - gap, 1 + gauss() * .09, .75 + rnd() * .35]); c += L; }); }
+  const pocketAt = (x) => pockets.find((p) => x >= p[0] && x < p[1]);
+  const attack = t.burp ? .03 : .008 + .03 * (1 - t.push), release = t.tight > .6 ? .035 : .09;
+  const pressure = (x) => { const p = pocketAt(x); if (!p) return 0; const a = x - p[0], b = p[1] - x; return p[3] * Math.min(1, a / attack) * Math.min(1, b / Math.min(release, (p[1] - p[0]) * .5)) * (1 - .4 * x / D) * clip(1 + .22 * swell(x) + .1 * fast(x), .3, 1.5); };
+  const curve = (x) => { const u = x / D; switch (t.move) { case 'loosen': return 1.5 - 1.0 * Math.pow(u, .8); case 'tighten': return .72 + .3 * u + 1.35 * u * u * u; case 'wobble': return 1 + .27 * Math.sin(x * TAU * (t.burp ? 4.6 : 3.8)) * (1 + .3 * mid(x)); default: return t.burp ? .86 + .34 * Math.sin(Math.PI * Math.min(1, u * 1.15)) : t.tight > .62 ? 1 + .3 * u * u : 1.06 - .16 * u; } };
+
+  const V = n; let lp = 0;
+  if (t.silent) {                                                  // no flutter: only breathy, uneven hiss and a few faint ticks
+    for (let i = 0; i < nd; i++) { const x = i / sr, u = x / D, e = Math.sin(Math.PI * Math.min(1, u * 1.04)) * clip(.75 + .3 * swell(x) + .2 * fast(x), .1, 1.4); lp += .5 * ((rnd() * 2 - 1) - lp); exc[i] = lp * e; }
+    for (let k = 0; k < 5; k++) { const i0 = Math.floor(rnd() * nd * .9), L = 90; for (let i = 0; i < L; i++) exc[i0 + i] += (rnd() * 2 - 1) * Math.exp(-i / 18) * .7; }
+  } else {
+    let x = 0, odd = 1;
+    while (x < D) {
+      const P = pressure(x), p = pocketAt(x); if (!p || P < .03) { x += .003; continue; }
+      const left = (D - x) / D, sputter = t.tight > .6 ? 0 : clip(1 - left / .3, 0, 1);                     // running out of gas
+      const wild = clip((t.burp ? .5 : .2) + .32 * rough(x) + .25 * t.water - .3 * t.tight + .4 * sputter, 0, 1);  // calm buzz ↔ ragged rattle
+      const f = clip(t.pitch * p[2] * curve(x) * (.76 + .34 * Math.min(1.2, P)) * (.72 + .28 * Math.min(1, (x - p[0]) / .035)) * (1 + .085 * slow(x) + .05 * mid(x) + .02 * fast(x)) * (1 - .5 * sputter * sputter), 16, 900), T0 = 1 / f;
+      odd = -odd; let T = T0 * (1 + odd * .3 * wild + gauss() * (.018 + .085 * wild)); if (rnd() < .008 + .1 * wild * wild + .1 * t.water + .22 * sputter) T *= 1.5 + rnd();
+      T = Math.max(T, T0 * .45); x += T; if (x >= D) break;
+      const A = Math.min(1.6, pressure(x)) * Math.pow(T / T0, .85) * (1 + gauss() * (.06 + .16 * wild)); if (A <= .02) continue;
+      const To = Math.min(T * (.4 + .22 * (1 - t.tight)), t.burp ? .0046 : .0036) * (.85 + .3 * rnd()), rise = To * .7, fall = To - rise, i0 = Math.max(0, Math.ceil((x - To) * sr)), i1 = Math.min(n - 1, Math.floor(x * sr)), norm = Math.sqrt(.0025 / To), hiss = (t.burp ? .3 : .16) + .22 * t.push * wild + .15 * t.water; let h = 0;
+      for (let i = i0; i <= i1; i++) {
+        const q = i / sr - (x - To), up = q < rise, flow = up ? .5 - .5 * Math.cos(Math.PI * q / rise) : Math.cos(Math.PI / 2 * (q - rise) / fall), d = up ? .5 * Math.PI / rise * Math.sin(Math.PI * q / rise) : -Math.PI / 2 / fall * Math.sin(Math.PI / 2 * (q - rise) / fall);
+        const w = rnd() * 2 - 1; h += .6 * (w - h); exc[i] += A * norm * (d * .0011 + (w - h * .5) * flow * flow * hiss);
+      }
+      const slap = Math.floor(sr * (.0012 + .002 * t.water)), g = A * (.1 + .38 * t.water + .14 * wild);          // skin meeting skin
+      for (let i = 0; i < slap * 3 && i1 + i < n; i++) exc[i1 + i] += (rnd() * 2 - 1) * Math.exp(-i / slap) * g;
+      if (rnd() < t.water * .3) { const b = 320 + 900 * rnd(), L = Math.floor(sr * (.008 + .016 * rnd())), z = A * t.water * (.35 + .4 * rnd()); let ph = 0; for (let i = 0; i < L * 3 && i1 + i < n; i++) { ph += b * (1 + .55 * i / L) / sr; out[i1 + i] += Math.sin(ph * TAU) * Math.exp(-i / L) * Math.min(1, i / 30) * z * .5; } }  // bubble bursting
+    }
   }
-  // body, then seat
-  const bq = (type, f, q, g) => { const w = 2 * Math.PI * f / sr, c = Math.cos(w), al = Math.sin(w) / (2 * q); let b0, b1, b2; const a0 = 1 + al; if (type === 'lp') { b0 = b2 = (1 - c) / 2; b1 = 1 - c; } else if (type === 'hp') { b0 = b2 = (1 + c) / 2; b1 = -(1 + c); } else { b0 = al; b1 = 0; b2 = -al; } const y = new Float32Array(n); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < n; i++) { const x = out[i], v = (b0 * x + b1 * x1 + b2 * x2 + 2 * c * y1 - (1 - al) * y2) / a0; x2 = x1; x1 = x; y2 = y1; y1 = v; y[i] = v * g; } return y; };
-  const mix = (d, L) => { for (let i = 0; i < n; i++) { let v = out[i] * d; for (const l of L) v += l[i]; out[i] = v; } };
-  if (t.burp) {                                                    // throat and mouth: the vowel slides from “uh” to “oo” as the mouth closes
-    const V = { closed: [[230, 3, 1.6], [900, 5, .06]], open: [[560, 4, 1.5], [950, 5, 1], [2400, 6, .3]], wide: [[760, 4, 1.5], [1250, 5, 1.2], [2650, 6, .6]] }[t.mouth || 'open'], W = t.mouth === 'closed' ? V : [[360, 4, 1.7], [720, 5, .8], [2200, 6, .12]];
-    const A = V.map((p) => bq('bp', ...p)), B = W.map((p) => bq('bp', ...p)), breath = t.silent ? .5 : .08;
-    for (let i = 0; i < n; i++) { const x = Math.min(1, i / nd), k = x < .55 ? 0 : (x - .55) / .45; let a = 0, b = 0; for (const l of A) a += l[i]; for (const l of B) b += l[i]; out[i] = out[i] * breath * (t.mouth === 'closed' ? .3 : 1) + a * (1 - k) + b * k; }
+
+  // resonances, drifting because soft tissue never holds still
+  const res = (F, q, gain) => { let a = 0, b = 0, g = 0, k = 1 / q, d = 1; for (let i = 0; i < V; i++) { if (i % 48 === 0) { g = Math.tan(Math.PI * clip(F(i / sr), 60, 9000) / sr); d = 1 / (1 + g * (g + k)); } const v3 = exc[i] - b, v1 = d * (a + g * v3), v2 = b + g * v1; a = 2 * v1 - a; b = 2 * v2 - b; out[i] += v1 * k * gain; } };
+  const size = .9 + rnd() * .2;
+  if (t.burp) {                                                    // throat and mouth: “uh” opens, then closes towards “urp”
+    const M = { closed: [[250, 260, 230], [820, 760, 700], [2100, 2050, 2000]], open: [[430, 590, 390], [880, 1020, 760], [2350, 2450, 2150]], wide: [[520, 760, 480], [1050, 1300, 900], [2500, 2700, 2350]] }[t.mouth || 'open'];
+    const at = (L) => (x) => { const u = clip(x / D, 0, 1), k = u < .3 ? u / .3 : 1, z = u > .62 ? (u - .62) / .38 : 0; return (L[0] + (L[1] - L[0]) * k + (L[2] - L[1]) * z) * size * (1 + .035 * body(x)); }, c = t.mouth === 'closed';
+    res(at(M[0]), 4.5, 1.7); res(at(M[1]), 5.5, c ? .16 : 1.15); res(at(M[2]), 7, c ? .03 : .55); res(() => 3400 * size, 6, c ? .01 : .3); res(() => 125, 1.8, c ? 1.1 : .6);
+  } else if (t.silent) { res((x) => 1150 * (1 + .12 * body(x)), 1.4, .8); res((x) => 2900 * (1 + .1 * body(x)), 1.6, .8); res(() => 5200, 1.5, .4); }
+  else {
+    const k = size * (.86 + .38 * t.tight), m = (f, a) => (x) => f * k * (1 + a * body(x) + .05 * mid(x));
+    res(m(185, .06), 1.6, 1.0); res(m(430, .12), 2.6, 1.05); res(m(880, .14), 3.2, .85); res(m(1650, .1), 3.4, .55 + .25 * t.push); res(m(2900, .07), 3.2, .3 + .3 * t.push); res(m(4700, .04), 2.4, .1 + .2 * t.push);
   }
-  else mix(.35, [bq('bp', 210, 1.6, .9), bq('bp', 560, 2, .8), bq('bp', 1350, 2.2, .5)]);
-  if (t.seat === 'cushion') out.set(bq('lp', 420, .8, 1));
-  if (t.seat === 'chair') mix(.8, [bq('bp', 245, 9, 1.8), bq('bp', 610, 10, 1.2)]);
-  out.set(bq('lp', 6500, .7, 1)); out.set(bq('hp', 38, .7, 1));
-  let m = 1e-6; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(out[i]));
-  const g = (t.silent ? .16 : .3 + .6 * t.push) * (t.seat === 'cushion' ? .55 : 1) * ({ closed: .4, wide: 1.15 }[t.mouth] || 1) / m; for (let i = 0; i < n; i++) out[i] = Math.tanh(out[i] * g * 1.25) * .8;
+  // close-up brightness: the crackle above 700 Hz is what tells an ear “skin and air”, not “buzzer”
+  if (!t.silent) { const a = 1 - Math.exp(-TAU * 700 / sr), b = 1 - Math.exp(-TAU * 2200 / sr), k = t.mouth === 'closed' ? 0 : t.burp ? 1.5 : 1.7 + .9 * t.push, z = t.mouth === 'closed' ? 0 : t.burp ? 1.1 : 1.5; let l = 0, h = 0; for (let i = 0; i < n; i++) { const v = out[i]; l += a * (v - l); h += b * (v - h); out[i] = v * .7 + (v - l) * k + (v - h) * z; } }
+  // seat
+  const one = (fc) => { const a = 1 - Math.exp(-TAU * fc / sr); let y1 = 0, y2 = 0; for (let i = 0; i < n; i++) { y1 += a * (out[i] - y1); y2 += a * (y1 - y2); out[i] = y2; } };
+  if (t.seat === 'cushion') one(620);
+  if (t.seat === 'chair') { const src = exc.slice(); exc.set(out); res(() => 238, 11, 1.1); res(() => 515, 12, .8); res(() => 1120, 12, .45); exc.set(src); }
+  // small tiled room
+  const wet = t.seat === 'cushion' ? .05 : t.mouth === 'closed' ? .06 : .15, tail = new Float32Array(n);
+  for (const [ms, fb] of [[29.7, .62], [37.1, .6], [41.1, .57], [43.7, .55]]) { const L = Math.floor(ms / 1000 * sr), B = new Float32Array(L); let j = 0, d = 0; for (let i = 0; i < n; i++) { const y = B[j]; d += .45 * (y - d); B[j] = out[i] + d * fb; tail[i] += y; if (++j === L) j = 0; } }
+  for (const ms of [5, 1.7]) { const L = Math.floor(ms / 1000 * sr), B = new Float32Array(L); let j = 0; for (let i = 0; i < n; i++) { const y = B[j], v = tail[i] + y * .6; tail[i] = y - v * .6; B[j] = v; if (++j === L) j = 0; } }
+  let hp = 0, m = 1e-6; for (let i = 0; i < n; i++) { const v = out[i] + tail[i] * wet; hp += .0055 * (v - hp); out[i] = v - hp; }
+  // loudness: level the peaks a little, as an ear or a microphone would
+  let sq = 0, c = 0; for (let i = 0; i < nd; i++) if (Math.abs(out[i]) > 1e-4) { sq += out[i] * out[i]; c++; } const r = Math.sqrt(sq / Math.max(1, c)) || 1; for (let i = 0; i < n; i++) { out[i] = Math.tanh(out[i] / r * .42); m = Math.max(m, Math.abs(out[i])); }
+  const vol = (t.silent ? .13 : .3 + .6 * t.push) * (t.seat === 'cushion' ? .55 : 1) * ({ closed: .45, wide: 1.1 }[t.mouth] || 1); for (let i = 0; i < n; i++) out[i] = out[i] / m * Math.min(.92, vol) * Math.min(1, (n - i) / 900);
   return out;
 }
 let audio, gainNode, playing;
