@@ -6,7 +6,7 @@ Aucune installation, aucun compte, aucune bibliothèque.
 
 | Fichier | Rôle |
 |---|---|
-| `science.js` | 36 aliments, modèle du gaz, étapes de la digestion, explications |
+| `science.js` | 48 aliments, modèle du gaz, étapes de la digestion, explications |
 | `sound.js` | synthèse du son (aucun enregistrement ; les rots sont réglés sur les mesures de vrais rots de Wikimedia Commons : 30 à 80 battements par seconde, résonances vers 550, 1500, 2600 et 3700 Hz) : la pression ouvre, le muscle referme |
 | `app.js` | repas, trajet, commandes, nuages, comparaisons de sons |
 | `rendus/` | images Blender, et `trajet.js` (chemin des aliments dans l'image) |
