@@ -28,6 +28,9 @@ const FOODS = {
   peas:     { name: 'Peas', ferment: 95, air: 4, sulfur: 1.5, water: .1, fuel: 'raffinose', why: 'Peas belong to the bean family, with a gentler amount of the same sugars. The skins add fibre.' },
   sweetpotato: { name: 'Sweet potato', ferment: 50, air: 4, sulfur: .5, water: .18, fuel: 'mannitol and fibre', why: 'A little mannitol and some fibre. A small piece passes quietly, a big one gives the bacteria something to do.' },
   artichoke: { name: 'Artichoke', ferment: 155, air: 4, sulfur: 2.5, water: .15, fuel: 'fructans', why: 'Artichokes store their energy as inulin, a long fructan we cannot cut. Bacteria treat it as a banquet.' },
+  carrot:   { name: 'Carrot', ferment: 18, air: 9, sulfur: .4, water: .03, fuel: 'fibre', why: 'One of the quietest vegetables. It has a little fibre and hardly any of the sugars that gut bacteria fight over.' },
+  beetroot: { name: 'Beetroot', ferment: 85, air: 4, sulfur: .8, water: .12, fuel: 'fructans', why: 'Beetroot brings fructans for the bacteria. Its red pigment can also colour what comes out later, which is harmless.' },
+  tofu:     { name: 'Tofu', ferment: 22, air: 3, sulfur: 2.5, water: .03, fuel: '', why: 'Made from soybeans, yet surprisingly calm. When firm tofu is pressed, most of the gas-making sugars leave with the water.' },
   kimchi:   { name: 'Kimchi', ferment: 65, air: 3, sulfur: 7, water: .2, urge: .3, fuel: 'fructans', why: 'Cabbage, garlic and chilli in one jar. Fermenting it uses up part of the sugar beforehand, but the sulphur stays.' },
   banana:   { name: 'Green banana', ferment: 60, air: 4, sulfur: .3, water: .02, fuel: 'resistant starch', why: 'A greenish banana holds a lot of resistant starch. As it ripens, that starch turns into sugar you absorb yourself.' },
   watermelon: { name: 'Watermelon', ferment: 85, air: 10, sulfur: .2, water: .5, fuel: 'fructose', why: 'Watermelon has more fructose than glucose, and fructose on its own is absorbed slowly. The surplus travels on.' },
@@ -38,6 +41,9 @@ const FOODS = {
   cherries: { name: 'Cherries', ferment: 80, air: 5, sulfur: .4, water: .42, fuel: 'fructose and sorbitol', why: 'Sweet cherries combine sorbitol and extra fructose. It is easy to eat a big bowl, and that is where the music starts.' },
   pineapple: { name: 'Pineapple', ferment: 40, air: 5, sulfur: .4, water: .15, fuel: 'fructans', why: 'Fairly quiet, with some fructans once it is very ripe. Its enzyme bromelain cuts up protein, which is why it can make your tongue tingle.' },
   strawberries: { name: 'Strawberries', ferment: 28, air: 4, sulfur: .3, water: .12, fuel: 'fructose and fibre', why: 'One of the lighter fruits. A handful brings a little fructose and fibre, and usually no announcement.' },
+  grapes:   { name: 'Grapes', ferment: 60, air: 5, sulfur: .2, water: .22, fuel: 'fructose', why: 'Grapes are full of fructose. The glucose beside it helps you absorb most of it, but a whole bunch can leave some over.' },
+  kiwi:     { name: 'Kiwi', ferment: 38, air: 4, sulfur: .3, water: .35, urge: .3, fuel: 'fibre', why: 'Kiwi fibre holds a lot of water, which softens things and helps them move along. Gentle on gas, good for regularity.' },
+  orange:   { name: 'Orange', ferment: 30, air: 4, sulfur: .2, water: .1, fuel: 'fibre', why: 'A calm fruit. Its sugars are mostly absorbed early, and the white part brings fibre called pectin that bacteria enjoy.' },
   yogurt:   { name: 'Yogurt', ferment: 12, air: 3, sulfur: 1.5, water: .03, lactose: .4, fuel: 'lactose', why: 'The bacteria in yogurt have already eaten part of the lactose, so it is often easier to handle than milk.' },
   oatmeal:  { name: 'Oatmeal', ferment: 70, air: 5, sulfur: .8, water: .05, fuel: 'soluble fibre', why: 'Oats are full of a soluble fibre called beta-glucan. Gut bacteria love it, and your heart does too.' },
   popcorn:  { name: 'Popcorn', ferment: 40, air: 45, sulfur: .5, water: 0, fuel: 'fibre', why: 'A whole grain with lots of fibre, usually eaten by the fistful. Fast munching means swallowed air.' },
@@ -45,6 +51,9 @@ const FOODS = {
   burger:   { name: 'Burger', ferment: 60, air: 18, sulfur: 6.5, water: .03, fuel: 'fructans', why: 'The bun brings fructans, the beef brings sulphur, and big bites bring air.' },
   pho:      { name: 'Phở', ferment: 40, air: 55, sulfur: 5, water: .1, fuel: 'fructans', why: 'Rice noodles are gentle. The onion and beef are less so, and slurping sends a lot of air down.' },
   ramen:    { name: 'Ramen', ferment: 80, air: 60, sulfur: 6, water: .15, fuel: 'fructans', why: 'Wheat noodles, garlic and onion bring fructans, the egg and pork bring sulphur, and slurping sends down plenty of air.' },
+  hummus:   { name: 'Hummus', ferment: 145, air: 6, sulfur: 3.5, water: .1, fuel: 'raffinose and fructans', why: 'Mashed chickpeas and garlic. Blending makes it smooth on the plate, but the stubborn sugars go through the blender unharmed.' },
+  dumplings: { name: 'Dumplings', ferment: 80, air: 9, sulfur: 5.5, water: .06, fuel: 'fructans', why: 'A wheat wrapper with cabbage, garlic and pork inside. Fructans for volume, sulphur for character.' },
+  croissant: { name: 'Croissant', ferment: 55, air: 14, sulfur: 1.2, water: .02, lactose: .03, fuel: 'fructans', why: 'Wheat again, folded with a lot of butter. Fat makes no gas, but it slows the stomach, so everything arrives later.' },
   spaghetti: { name: 'Spaghetti', ferment: 85, air: 24, sulfur: 3, water: .03, fuel: 'fructans', why: 'Wheat pasta brings fructans, and garlic and onion in the sauce bring more. Sucking up the strands adds some air.' },
   sushi:    { name: 'Sushi', ferment: 16, air: 5, sulfur: 3, water: 0, fuel: 'resistant starch', why: 'One of the quiet ones. Rice is easy to absorb, though cooling it turns a little of its starch into the kind bacteria get to eat.' },
   tacos:    { name: 'Tacos', ferment: 75, air: 14, sulfur: 6, water: .1, urge: .15, fuel: 'fibre and fructans', why: 'Corn tortillas hold far fewer fructans than wheat ones. The onion makes up for it, and the beef brings the sulphur.' },
@@ -60,6 +69,9 @@ const FOODS = {
   chocolate: { name: 'Milk chocolate', ferment: 22, air: 3, sulfur: 1, water: .06, lactose: .25, fuel: 'lactose and fibre', why: 'Some lactose from the milk and some fibre from the cocoa. The fat slows the stomach down, so the show starts later.' },
   donut:    { name: 'Donut', ferment: 50, air: 8, sulfur: 1.2, water: .03, lactose: .05, fuel: 'fructans', why: 'Wheat dough again, so fructans again. The sugar on top is absorbed early and never meets the bacteria.' },
   coffee:   { name: 'Coffee', ferment: 4, air: 8, sulfur: 1, water: .1, urge: .6, fuel: '', why: 'Coffee makes almost no gas itself. But in some people it wakes the large intestine within minutes, so waiting gas gets a push.' },
+  milkshake: { name: 'Milkshake', ferment: 20, air: 40, sulfur: 1.3, water: .08, lactose: .95, fuel: 'lactose', why: 'Lactose from milk and ice cream, whipped full of air, then pulled through a straw. Air for the burp, lactose for later.' },
+  kombucha: { name: 'Kombucha', ferment: 15, air: 12, fizz: .75, sulfur: .3, water: .06, fuel: 'fructose', why: 'Fermented tea. Microbes made the bubbles in the bottle, and most of that carbon dioxide comes back up as a burp.' },
+  honey:    { name: 'Honey', ferment: 65, air: 2, sulfur: .1, water: .3, fuel: 'fructose', why: 'Honey usually holds more fructose than glucose. That surplus is absorbed slowly, so some can reach the bacteria.' },
   sparkling: { name: 'Sparkling water', ferment: 0, air: 18, fizz: 1.2, sulfur: 0, water: .02, fuel: '', why: 'Nothing here to ferment, only carbon dioxide. Nearly all of it wants to come back up.' },
   chili:    { name: 'Chilli', ferment: 25, air: 10, sulfur: 1, water: .45, urge: .75, fuel: 'fibre', why: 'Capsaicin, the hot molecule, can speed up the gut. Things arrive in a hurry, with more push behind them.' },
 };
@@ -88,8 +100,8 @@ function bodyResponse(g, luck) {
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // How the muscle can move while the gas is leaving
-const MOVES = ['steady', 'loosen', 'tighten', 'wobble', 'encore', 'crack', 'stutter'];
-const autoMove = (l) => l < .4 ? 'steady' : MOVES[1 + Math.floor((l - .4) / .6 * 5.999)];
+const MOVES = ['steady', 'loosen', 'tighten', 'wobble', 'encore', 'crack', 'stutter', 'sputter', 'shiver'];
+const autoMove = (l) => l < .4 ? 'steady' : MOVES[1 + Math.floor((l - .4) / .6 * 7.999)];
 // most releases are middling, some are tiny, a few go on and on
 const amount = (l) => l < .2 ? .12 + l : l > .92 ? 2.7 : .5 + l * .6;
 
@@ -101,9 +113,11 @@ function makeToot(g, set, seat, luck) {
   const move = silent ? 'steady' : set.move || autoMove(luck[5]), rough = clamp(.2 + push * .35 + g.water * .3 - (tight - .4) * .3 + (luck[6] - .5) * .8, 0, 1);
   const t = { move, ml, push, tight, silent, pitch, bursts, rough, water: g.water, seat, dur: clamp(ml / flow * (silent ? 1.5 : 1), .12, 5.5), smell: g.smell, seed: Math.floor(luck[4] * 1e9) };
   t.tail = !silent && bursts < 4 && t.dur > .5 && luck[7] > .84 && (move === 'steady' || move === 'loosen'); if (t.tail) t.dur += .55;
-  if (move === 'encore') t.dur = Math.max(t.dur, .35) + .45; if (move === 'stutter' || move === 'crack') t.dur = Math.max(t.dur, .5);
+  if (move === 'encore') t.dur = Math.max(t.dur, .35) + .45; if (move === 'stutter' || move === 'crack' || move === 'shiver') t.dur = Math.max(t.dur, .5); if (move === 'sputter') t.dur = Math.max(t.dur + .5, 1.2);
+  t.morse = move === 'stutter' && luck[7] > .6; t.laser = move === 'loosen' && pitch > 170; t.leak = !silent && push < .36 && tight > .34; if (t.morse) t.dur = Math.max(t.dur, .9);
   const strong = push > .5;
-  t.kind = silent ? (t.smell >= 6 ? 'ninja' : 'drifter') : t.dur > 3.4 ? 'marathon' : move === 'stutter' ? 'woodpecker' : move === 'crack' ? 'crack' : t.dur < .27 ? 'pop' : t.water > .5 ? (tight > .5 ? 'squelch' : 'bubbler') : move === 'encore' ? 'encore' : t.tail ? 'aftershock' : bursts >= 4 ? 'popcorn'
+  t.kind = seat === 'bath' ? (strong ? 'hottub' : 'submarine') : silent ? (t.smell >= 6 ? 'ninja' : 'drifter') : t.dur > 3.4 ? 'marathon' : t.morse ? 'morse' : move === 'stutter' ? 'woodpecker' : move === 'sputter' ? 'engine' : move === 'shiver' ? 'sheep' : move === 'crack' ? 'crack' : t.dur < .27 ? 'pop' : t.water > .5 ? (tight > .5 ? 'squelch' : 'bubbler') : move === 'encore' ? 'encore' : t.tail ? 'aftershock' : bursts >= 4 ? 'popcorn'
+    : seat === 'chair' && pitch < 90 && push > .4 ? 'drum' : t.leak ? 'puncture' : t.laser ? 'laser' : move === 'tighten' && t.dur < .8 ? 'question'
     : pitch < 58 ? (strong ? 'motorboat' : 'creak') : move === 'wobble' ? (pitch > 120 ? 'siren' : 'yodel') : move === 'loosen' && strong ? 'whoopee' : move === 'tighten' && pitch > 75 ? 'zipper' : pitch > 330 ? 'kettle' : rough > .7 && strong ? 'ripper' : rough < .2 && pitch < 235 ? 'tuba'
     : t.dur < 1 && strong && pitch > 90 && pitch < 200 ? 'duck' : pitch > 200 ? 'squeaker' : pitch > 100 ? (strong ? 'trumpet' : 'kazoo') : strong ? 'thunder' : 'mumble';
   return t;
@@ -135,6 +149,15 @@ const KINDS = {
   kettle:   { name: 'The Kettle', word: 'wheeeeeee!' },
   ripper:   { name: 'The Ripper', word: 'KRRRSSSHT!' },
   tuba:     { name: 'The Tuba', word: 'bwooooom' },
+  hottub:   { name: 'The Hot Tub', word: 'BLUB-BLOB-BLUB' },
+  submarine: { name: 'The Submarine', word: 'blp… blp… blp' },
+  morse:    { name: 'The Morse Code', word: 'prrt-pt-pt-prrrt' },
+  engine:   { name: 'The Old Engine', word: 'pt… pt.. pt. BRRRR' },
+  sheep:    { name: 'The Sheep', word: 'bra-a-a-a-a-ap' },
+  drum:     { name: 'The Drum Bench', word: 'DUB-DUB-DUB-DUB' },
+  puncture: { name: 'The Slow Puncture', word: 'psssrrrrsss' },
+  laser:    { name: 'The Laser', word: 'PEEEeeew!' },
+  question: { name: 'The Question', word: 'prrrt?' },
 };
 
 // ---- burps: the same flutter, at the other end
@@ -154,20 +177,28 @@ const BURPS = {
   gulp:     { name: 'The Swallowed One', word: 'buuu—gulp' },
   drain:    { name: 'The Kitchen Drain', word: 'glub-blub-urp' },
   dragon:   { name: 'The Dragon', word: 'GRRROOOAAAR' },
+  coldstart: { name: 'The Cold Start', word: 'uh… uh.. uh. UUURP' },
+  goat:     { name: 'The Goat', word: 'be-e-e-e-e-urp' },
+  talker:   { name: 'The Talker', word: 'wah-wah-wah-urp' },
+  hiccup:   { name: 'The Hiccup', word: 'HIC… buurp' },
+  whale:    { name: 'The Whale', word: 'BUUUUuuuooooh' },
+  geyser:   { name: 'The Geyser', word: 'BRAP-BRAP-BRAAAP!' },
 };
 function burpResponse(g, luck) { const s = Math.min(1, g.upLeft / 260); return { push: clamp(.2 + s * .7 + (luck[0] - .5) * .2, .05, 1), tight: clamp(.36 + s * .12 + (luck[1] - .5) * .6, .03, .97) }; }
 function makeBurp(g, set, mouth, luck) {
   const { push, tight } = set, ml = Math.min(g.upLeft, (14 + 90 * (.3 + push * .7)) * amount(luck[2])), silent = push < .26 && tight < .4, move = silent ? 'steady' : set.move || autoMove(luck[5]);
   const t = { burp: true, move, mouth, ml, push, tight, silent, pitch: 30 * Math.pow(3.2, tight) * (.88 + push * .24), bursts: !silent && g.fizz && luck[3] > .45 ? 3 : 1, water: g.fizz ? .3 : .16, seat: 'standing', dur: clamp(ml / (34 + push * 60) * (silent ? 1.4 : 1), .22, 3.6), smell: Math.min(4, g.smell * .35), seed: Math.floor(luck[4] * 1e9) };
-  if (move === 'encore') t.dur += .4; if (move === 'stutter' || move === 'crack') t.dur = Math.max(t.dur, .6);
-  const plain = !silent && (move === 'steady' || move === 'loosen'); t.cut = plain && luck[7] > .85; t.gurgle = plain && luck[7] < (g.water > .3 ? .35 : .12); t.growl = plain && !t.cut && !t.gurgle && push > .5 && t.pitch < 42;
-  t.kind = silent ? 'hiss' : mouth === 'closed' ? 'polite' : t.dur > 2.3 ? 'alphabet' : move === 'stutter' ? 'frogs' : move === 'crack' ? 'voicecrack' : move === 'encore' ? 'double' : move === 'wobble' ? 'opera' : t.cut ? 'gulp' : t.gurgle ? 'drain' : t.growl ? 'dragon' : t.bursts > 1 ? 'fizzer' : t.dur < .42 || t.pitch > 78 ? 'chirp' : t.push > .62 ? 'foghorn' : t.pitch < 48 ? 'croak' : 'classic';
+  if (move === 'encore') t.dur += .4; if (move === 'stutter' || move === 'crack' || move === 'shiver') t.dur = Math.max(t.dur, .6); if (move === 'sputter') t.dur = Math.max(t.dur + .5, 1.2);
+  const plain = !silent && (move === 'steady' || move === 'loosen'); t.cut = plain && luck[7] > .85; t.gurgle = plain && luck[7] < (g.water > .3 ? .35 : .12); t.hic = plain && luck[7] >= .36 && luck[7] < .46; if (t.hic) { t.dur = Math.max(t.dur + .24, .6); t.bursts = 1; } t.talk = plain && luck[7] >= .46 && luck[7] < .58; if (t.talk) t.dur = Math.max(t.dur, .8); t.growl = plain && !t.cut && !t.gurgle && !t.hic && !t.talk && push > .5 && t.pitch < 42;
+  t.kind = silent ? 'hiss' : mouth === 'closed' ? 'polite' : t.dur > 2.3 ? 'alphabet' : move === 'stutter' ? 'frogs' : move === 'sputter' ? 'coldstart' : move === 'shiver' ? 'goat' : move === 'crack' ? 'voicecrack' : move === 'encore' ? 'double' : move === 'wobble' ? 'opera' : t.cut ? 'gulp' : t.gurgle ? 'drain' : t.hic ? 'hiccup' : t.talk ? 'talker' : t.growl ? 'dragon' : t.bursts > 1 ? (push > .8 ? 'geyser' : 'fizzer') : move === 'loosen' && t.dur > .9 ? 'whale' : t.dur < .42 || t.pitch > 78 ? 'chirp' : t.push > .62 ? 'foghorn' : t.pitch < 48 ? 'croak' : 'classic';
   return t;
 }
 const MOVE_TEXT = {
   loosen: ['Sliding down', 'The muscle let go as the gas ran out, so the flapping slowed and the note sank.'],
   tighten: ['Sliding up', 'The muscle closed again while gas was still leaving. A shrinking gap flaps faster, so the note climbed.'],
   wobble: ['Wobbling', 'The muscle squeezed and relaxed in turn, and the note followed it up and down.'],
+  sputter: ['Slow start', 'The pressure was only just enough to open the muscle. It popped a few times, like a cold engine, before the flutter caught on.'],
+  shiver: ['Trembling', 'A muscle held under strain trembles, here about eight times a second. The note and the loudness shook along with it.'],
   crack: ['Voice break', 'The muscle snapped tighter for a moment. The flutter jumped to a much faster speed, then fell back, like a voice breaking.'],
   stutter: ['Rapid fire', 'The muscle shut and opened many times a second, chopping one pocket of gas into a row of tiny ones.'],
   encore: ['Two parts', 'The muscle shut before the gas was finished. A leftover pocket slipped out a moment later.'],
@@ -179,6 +210,8 @@ function explainBurp(t, g) {
   R.push(['Loudness', t.silent ? 'Barely a breath' : t.mouth === 'closed' ? 'Muffled' : t.push > .62 ? 'Loud' : t.push > .4 ? 'Medium' : 'Soft', t.silent ? .06 : t.push * (t.mouth === 'closed' ? .4 : t.mouth === 'wide' ? 1 : .75), t.push > .62 ? `Gas was packed behind the closed muscle${fizzy ? `, thanks to the ${fizzy}` : ''}. When it broke through, everything shook.` : 'Only a little pressure had built up, so the burst was mild.']);
   R.push(['Mouth', { closed: 'Closed', open: 'Open', wide: 'Wide open' }[t.mouth], { closed: .12, open: .55, wide: 1 }[t.mouth], { closed: 'Closed lips hold the sound in the throat and nose, so only a dull hum escapes.', open: 'Throat and mouth act like the body of an instrument and give the burp its “urp”.', wide: 'A wide mouth works like the bell of a trumpet: brighter and louder.' }[t.mouth]]);
   R.push(['Length', `${t.dur.toFixed(1)} s for ${Math.round(t.ml)} ml`, clamp(t.dur / 2.4, 0, 1), t.bursts > 1 ? 'Bubbles kept leaving the drink, so the gas came up in quick waves.' : 'The more gas there is in the stomach, the longer it can last.']);
+  if (t.hic) R.push(['Start', 'A hiccup', .3, 'The breathing muscle jerked and the vocal cords snapped shut. That is the “hic”. The gas followed right behind.']);
+  if (t.talk) R.push(['Vowels', 'Wah-wah', .7, 'The jaw kept opening and closing. Moving the mouth moves its resonances, and that is how vowels are made.']);
   if (t.cut) R.push(['Ending', 'Swallowed', .3, 'The throat closed on it halfway. The rest of the gas went back down, to try again later.']);
   if (t.gurgle) R.push(['Texture', 'Gurgling', .8, 'A little liquid sat in the food pipe. Gas climbing through it broke into bubbles.']);
   if (t.growl) R.push(['Texture', 'Growling', .9, 'Slow, heavy flaps under strong pressure. You can almost count them, and that is what makes it sound like a roar.']);
@@ -199,9 +232,12 @@ function explain(t, g) {
   R.push(['Loudness', t.silent ? 'Barely a hiss' : t.push > .66 ? 'Loud' : t.push > .4 ? 'Medium' : 'Soft', t.silent ? .06 : t.push, t.push > .66 ? `High pressure drove the gas out fast.${g.urge > .5 ? ' Something in this meal hurried the gut along.' : g.gas > 250 ? ' A big build-up of gas was pushing from behind.' : ''} Faster gas shakes the opening harder.` : t.push > .4 ? 'Medium pressure, medium speed, medium volume.' : 'With little pressure behind it, the gas moved gently and had no force to make noise.']);
   R.push(['Length', `${t.dur.toFixed(1)} s for ${Math.round(t.ml)} ml`, clamp(t.dur / 5, 0, 1), t.dur > 1.5 ? 'Plenty of gas, let out through a narrow gap, takes time.' : 'A small amount of gas, or a fast exit, is over quickly.']);
   if (!t.silent) R.push(['Grain', t.rough > .65 ? 'Ragged' : t.rough < .25 ? 'Clean' : 'A little rough', t.rough, t.rough > .65 ? 'The two sides of the opening flapped out of step, so no two flaps were alike. That turns a note into a tearing noise.' : t.rough < .25 ? 'Every flap took the same time as the one before. Even flapping gives a clear note, close to a wind instrument.' : 'The flaps were nearly even, with a few late ones. The ear hears a note with some gravel in it.']);
+  if (t.morse) R.push(['Rhythm', 'Dots and dashes', .5, 'Short and long pockets of gas came through one after the other. No secret message, as far as we know.']);
+  if (t.leak) R.push(['Leak', 'Hissing', .4, 'Some of the gas slipped through without making anything flap. You hear it as a hiss behind the note, like a tyre going flat.']);
   if (t.tail) R.push(['Ending', 'After-pops', .3, 'The muscle closed, but a few leftover bubbles were still behind it. They slipped out one at a time.']);
   R.push(['Texture', t.water > .5 ? 'Bubbly' : t.bursts > 3 ? 'Stuttering' : t.silent ? 'Smooth' : t.water > .2 ? 'A bit moist' : 'Dry', Math.max(t.water, (t.bursts - 1) / 6), t.water > .5 ? `Water was drawn into the gut by ${and(wet) || 'the meal'}. Gas pushing through liquid breaks into bubbles.` : t.bursts > 3 ? `Swallowed air ${airy.length ? `from ${and(airy)} ` : ''}travelled as separate pockets, so it left in separate bursts.` : t.silent ? 'One slow, steady stream of gas.' : 'The gas left as one pocket, so the sound held together.']);
-  if (t.seat !== 'standing') R.push(['Seat', t.seat === 'cushion' ? 'Muffled' : 'Amplified', t.seat === 'cushion' ? .2 : .85, t.seat === 'cushion' ? 'Foam soaks up high frequencies first, so only the dull part gets through.' : 'A hard seat cannot soak up sound. The wood shakes too, like the body of a guitar.']);
+  if (t.seat === 'bath') R.push(['Seat', 'Under water', .5, 'Water swallowed the buzz. What you hear is bubbles: each one rings like a tiny bell, and the bigger the bubble, the lower its note.']);
+  else if (t.seat !== 'standing') R.push(['Seat', t.seat === 'cushion' ? 'Muffled' : 'Amplified', t.seat === 'cushion' ? .2 : .85, t.seat === 'cushion' ? 'Foam soaks up high frequencies first, so only the dull part gets through.' : 'A hard seat cannot soak up sound. The wood shakes too, like the body of a guitar.']);
   R.push(['Smell', `${t.smell.toFixed(1)} out of 10`, t.smell / 10, t.smell >= 5 ? `Bacteria turned sulphur${smelly.length ? ` from the ${and(smelly)}` : ''} into gases such as hydrogen sulphide. They are a tiny trace of the total, but your nose is very sensitive to them.` : t.smell >= 2 ? 'A little sulphur in the meal, so just a hint.' : 'Almost no sulphur here. Nitrogen, hydrogen, carbon dioxide and methane have no smell at all.']);
   return R;
 }

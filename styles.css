@@ -26,6 +26,7 @@ button:disabled{background:#e9dcc8;border-color:#e9dcc8;color:#6d5a66;cursor:not
 #pip::before{content:"";position:absolute;left:12%;right:12%;bottom:5%;height:7%;border-radius:50%;background:radial-gradient(#5a143480,#5a143400 70%)}
 #pip>img,#pip>canvas{position:absolute;inset:0;width:100%;height:100%}
 #pip #seat{inset:auto;left:2%;width:96%;height:auto;bottom:-5%}
+#pip #seat[src*=bath]{z-index:1;bottom:-15%}
 #pip.strain{animation:strain .12s linear infinite alternate}#pip.go{animation:go .16s ease-in-out infinite alternate}
 @keyframes strain{from{transform:translateX(-50.4%)}to{transform:translateX(-49.6%)}}
 @keyframes go{from{transform:translateX(-50%) translateY(0) rotate(-.7deg)}to{transform:translateX(-50%) translateY(-1.2%) rotate(.7deg)}}

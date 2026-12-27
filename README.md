@@ -1,12 +1,12 @@
 # TOOT LAB
 
 Un simulateur de pets et de rots, en anglais, qui explique la digestion. On nourrit Pip, on suit le repas organe par organe,
-puis on laisse sortir le gaz : le son dépend du repas, du muscle et de ses mouvements, de la poussée, du siège ou de la bouche (26 pets, 15 rots), et une fiche dit pourquoi.
+puis on laisse sortir le gaz : le son dépend du repas, du muscle et de ses mouvements, de la poussée, du siège ou de la bouche (35 pets, 21 rots), et une fiche dit pourquoi.
 Aucune installation, aucun compte, aucune bibliothèque.
 
 | Fichier | Rôle |
 |---|---|
-| `science.js` | 60 aliments, modèle du gaz, étapes de la digestion, explications |
+| `science.js` | 72 aliments, modèle du gaz, étapes de la digestion, explications |
 | `sound.js` | synthèse du son (aucun enregistrement ; réglé sur les mesures d'environ 80 vrais pets et 40 vrais rots, Wikimedia Commons et vidéos de référence : cadence, régularité, timbre, durée, aucun son copié) : la pression ouvre, le muscle referme |
 | `app.js` | repas, trajet, commandes, nuages, comparaisons de sons |
 | `rendus/` | images Blender, et `trajet.js` (chemin des aliments dans l'image) |

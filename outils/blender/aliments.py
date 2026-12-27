@@ -1,7 +1,8 @@
-# TOOT LAB — les 60 aliments. blender -b --factory-startup -P aliments.py -- <dossier rendus> [beans egg…]
+# TOOT LAB — les 72 aliments. blender -b --factory-startup -P aliments.py -- <dossier rendus> [beans egg…]
 import os, sys; ICI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [ICI, os.path.join(ICI, '..', '..', '..', 'bop-pop', 'outils', 'blender')]
 from base import *
 from base import arguments
+from mathutils import Euler, Vector
 A = arguments(); D = A[0]; R = random.Random(4); F = {}
 def f(g): F[g.__name__.strip('_')] = g; return g
 def bol(c): tour(0, 0, -.8, [(0, 0), (.42, 0), (.46, .06), (.86, .5), (1.0, .84), (1.03, .88), (.97, .86), (.8, .5), (0, .3)], laque(c))
@@ -366,7 +367,79 @@ def ramen():
     for x, y in ((.42, -.32), (.55, -.02)): cyl(x, y, .2, .27, .08, mat('#b8694c', .45, coat=.5), rot=(.25, .2, 0)); tore(x, y - .01, .235, .16, .035, mat('#f3c9a8', .4), (.25, .2, 0), (1, 1, .5))
     for d in (0, .3): plaque([(-.24, 0), (.24, 0), (.24, .62), (-.24, .62)], .03, mat('#1f3a2a', .5), (.05 + d, .62 - d * .3, .05), (-.15, .12, -.1), .01)
     for x, y in ((-.55, .1), (-.35, .28), (-.2, .05), (.05, -.1), (.15, .2), (-.62, -.08)): tore(x, y, .22, .06, .022, mat('#5fbf45', .4))
+@f
+def carrot():
+    c = mat('#ff8426', .35, coat=.6, sss=.12); v = [mat(k, .45, coat=.3) for k in ('#4fa83c', '#6cc04a')]
+    for x, y, a, s in ((-.3, .15, .35, 1), (.38, -.2, -.25, .85)):
+        d = Vector((math.sin(a), 0, -math.cos(a))); o = Vector((x - d.x * .45, y, .4 - d.z * 0)); fil([o + d * t * s for t in (0, .15, .6, 1.1, 1.45)], .27 * s, c, rayons=[.75, 1, .8, .45, .06])
+        for k, t in enumerate((.25, .45, .7, .95)): p = o + d * t * s; r = .27 * s * (1.02 - t * .5); fil([p + Vector((q, -math.sqrt(max(0, r * r - q * q)) - .004, 0)) for q in np.linspace(-r * .7, r * (.1 + .15 * (k % 2)), 5)], .012, mat('#c95a10', .6))
+        for k in range(7): b = (k - 3) * .2; e = Vector((math.sin(-a + b), .12 * math.sin(k * 2), math.cos(-a + b))); fil([o - d * .1, o + e * .4 * s, o + e * (.72 + .1 * (k % 2)) * s], .06, v[k % 2], rayons=[.6, 1, .3]); [bille(*(o + e * (.45 + .12 * j) * s), .085 * s, v[(k + j) % 2], (1, .6, 1)) for j in range(3)]
+@f
+def beetroot():
+    m = mat('#8c1a4e', .3, coat=.6); tour(-.28, .1, -.75, [(0, -.35), (.03, -.2), (.12, .02), (.5, .25), (.66, .62), (.5, 1.0), (.15, 1.16), (0, 1.16)], m); t = mat('#c22a68', .4, coat=.5); v = mat('#4fa83c', .45, coat=.35)
+    for a, h in ((-.6, .6), (-.12, .68), (.4, .6)): p = Vector((-.28, .1, .38)); q = p + Vector((math.sin(a) * h * .6, 0, math.cos(a) * h * .6)); e = p + Vector((math.sin(a * 1.3) * h, 0, math.cos(a * 1.3) * h)); fil([p, q, e], .05, t); bille(*((q + e) / 2 + Vector((0, .02, .03))), .24, v, (.62, .2, 1.05), (0, a * 1.2, 0)); fil([q + Vector((0, -.07, 0)), e + Vector((0, -.05, .05))], .022, t)
+    for k, r in enumerate((.42, .33, .235, .14, .05)): cyl(.55, -.55 - k * .006, -.52, r, .16, mat(('#7a1543', '#b52460', '#d6457f', '#a81f58', '#e0659a')[k], .3, coat=.7), bev=.02, rot=(1.15, .2, 0))
+@f
+def tofu():
+    w = mat('#fff6e2', .5, coat=.25, sss=.25); cyl(0, 0, -.62, 1.15, .1, laque('#3f7bd8'), 1.2, .03)
+    for x, y, z, r in ((-.42, .1, -.3, .2), (.42, .0, -.3, -.25), (-.02, .05, .22, .5)): bloc(x, y, z, .74, .74, .5, w, .06, (0, 0, r))
+    for k in range(14): a = k * 2.4; tore(.2 * math.sqrt(k / 14) * 1.6 * math.cos(a), .05 + .2 * math.sqrt(k / 14) * 1.5 * math.sin(a), .485, .05, .02, mat('#5fbf45', .4))
+    s = mat('#5a2810', .06, coat=1); fondre([bille(.4 + .16 * math.cos(a), -.32 + .02 * math.sin(a), -.04, .09, s, (1, 1, .4)) for a in np.linspace(0, TAU, 7)] + [bille(.38, -.43, z, .06, s) for z in np.arange(-.4, -.02, .06)], .02, 6, s)
+@f
+def grapes():
+    m = [mat(c, .15, coat=1, sss=.2) for c in ('#6a2c91', '#7d3aa8', '#59237c')]; R.seed(2)
+    for j, (z, n, r) in enumerate(((.42, 6, .5), (.18, 8, .56), (-.08, 7, .5), (-.34, 6, .4), (-.58, 4, .27), (-.8, 2, .12), (-1.0, 1, 0))):
+        for i in range(n): a = i * TAU / n + j * .6; bille(r * math.cos(a), r * math.sin(a), z + R.uniform(-.03, .03), .215, m[(i + j) % 3])
+    bille(0, 0, 0, .42, m[2], (1, 1, 1.3)); b = mat('#7a5a2c', .7); fil([(0, 0, .5), (.02, 0, .85), (.14, 0, 1.08)], .05, b); v = mat('#6cc04a', .45, coat=.3); bille(-.36, -.05, .82, .36, v, (1, .25, .75), (0, .3, 0)); bille(-.6, -.05, .68, .22, v, (1, .25, .8), (0, -.2, 0)); bille(-.3, -.05, .62, .2, v, (.8, .25, 1)); fil([(.05, 0, .85), (.35, -.1, .9), (.45, -.1, .72), (.58, -.1, .82)], .02, v)
+@f
+def kiwi():
+    p = mat('#8a6236', .95, coat=0); o = bille(-.42, .3, .05, .66, p, (1.2, .95, .95), (0, -.3, .2))
+    r = (1.25, 0, .18); M = Euler(r).to_matrix(); c = Vector((.4, -.35, -.2))
+    def au(x, y, z): return c + M @ Vector((x, y, z))
+    cyl(*c, .66, .3, p, .62, .08, r); cyl(*au(0, 0, .15), .61, .04, mat('#8fce3a', .25, coat=.8, sss=.2), bev=.015, rot=r); cyl(*au(0, 0, .165), .4, .04, mat('#a9de58', .25, coat=.8, sss=.2), bev=.015, rot=r); q = au(0, 0, .185); bille(*q, .19, mat('#f6f8cf', .4, coat=.5), (1, 1, .16), r)
+    for k in range(30): a = k * TAU / 30; e = .29 + .055 * (k % 3); bille(*au(e * math.cos(a), e * math.sin(a), .19), .028, laque('#1d1712'), (1.7, .9, .6), Euler((0, 0, a)).to_matrix().to_4x4().to_euler() if False else (r[0], r[1], r[2]))
+@f
+def orange():
+    m = mat('#ff8f1a', .45, coat=.5); o = bille(-.35, .3, .1, .72, m); d = o.modifiers.new('d', 'DISPLACE'); t = bpy.data.textures.new('t', 'STUCCI'); t.noise_scale = .05; d.texture = t; d.strength = .018; bille(-.35, .25, .82, .05, mat('#5f8f35', .6)); bille(-.08, .25, .95, .28, mat('#4fa83c', .4, coat=.4), (1.15, .5, .2), (0, -.35, 0))
+    r = (1.25, 0, .15); M = Euler(r).to_matrix(); c = Vector((.45, -.4, -.25))
+    def au(x, y, z): return c + M @ Vector((x, y, z))
+    cyl(*c, .62, .26, m, .6, .08, r); cyl(*au(0, 0, .12), .575, .05, mat('#fff0cf', .5), bev=.015, rot=r)
+    for k in range(9): a = k * TAU / 9; plaque([(.07 * math.cos(a) + q * math.cos(a + e), .07 * math.sin(a) + q * math.sin(a + e)) for q, e in ((.02, 0), (.3, -.27), (.42, -.27), (.455, -.12), (.455, .12), (.42, .27), (.3, .27))], .05, mat('#ffa52e', .15, coat=1, sss=.25), au(0, 0, .15), (r[0] - PI / 2, 0, r[2]), .018)
+@f
+def hummus():
+    bol('#2f9c95'); h = mat('#eccb8c', .5, coat=.3, sss=.15); bille(0, 0, -.12, .92, h, (1, 1, .3))
+    for k in range(3): r = .7 - k * .2; fil([(r * math.cos(a) * (1 - .03 * a), r * math.sin(a) * (1 - .03 * a), .1 + .05 * k) for a in np.linspace(0, TAU * .97, 30)], .085, h)
+    s = mat('#d99a1a', .04, coat=1, alpha=.9); fil([(.58 * math.cos(a), .58 * math.sin(a), .16) for a in np.linspace(.4, 5.6, 24)], .045, s); [bille(x, y, .3, .115, mat('#dfae5c', .45, coat=.6)) for x, y in ((-.1, .02), (.1, .06), (0, -.13))]
+    R.seed(7); [bille(q * math.cos(a), q * math.sin(a), .2, .022, mat('#c9341e', .6)) for q, a in ((R.uniform(.15, .7), R.uniform(0, TAU)) for _ in range(34))]; [bille(x, y, .33, .07, mat('#3fa544', .4), (1.6, .8, .3), (0, .2, z)) for x, y, z in ((.18, -.1, .5), (-.18, .1, 2.2))]
+    for x, a in ((.62, -.15), (.86, .15)): plaque([(-.3, 0), (.3, 0), (0, .62)], .08, mat('#e8b264', .65), (x, .35, .08), (-.25, a, -.3), .03)
+@f
+def dumplings():
+    cyl(0, 0, -.5, 1.12, .36, mat('#d9a35c', .6, coat=.15), bev=.04); [tore(0, 0, z, 1.12, .045, mat('#b87a38', .6)) for z in (-.62, -.38)]; cyl(0, 0, -.31, 1.03, .03, mat('#c08a48', .7)); w = mat('#fff4e0', .3, coat=.6, sss=.3)
+    for i, (x, y) in enumerate(((-.5, .3), (.5, .3), (0, -.45), (-.72, -.38), (.72, -.38))):
+        r = .4 if i < 3 else .34; bille(x, y, -.1, r, w, (1, 1, .78))
+        for k in range(11): a = k * TAU / 11 + i; fil([(x + r * .86 * math.cos(a), y + r * .86 * math.sin(a), -.02), (x + r * .5 * math.cos(a + .25), y + r * .5 * math.sin(a + .25), .17), (x + r * .1 * math.cos(a + .6), y + r * .1 * math.sin(a + .6), .27)], .05, w, rayons=[.5, 1, .9])
+        bille(x, y, .28, .07, w)
+@f
+def croissant():
+    m = [mat(c, .35, coat=.6) for c in ('#d98a35', '#c97a28', '#e39c48')]; P = lambda t: Vector((1.0 * math.sin(t), -.1 + .15 * abs(math.sin(t)), -.55 + .75 * math.cos(t)))
+    for k in range(9):
+        t = -1.5 + k * .375; e = 1 - (abs(k - 4) / 4.6) ** 1.6; p = P(t); bille(*p, .46 * (.42 + .58 * e), m[k % 3], (.85, .95, 1), (0, t, 0)); [fil([p + Vector((0, -.46 * (.3 + .7 * e) * .93 * math.cos(b), 0)) + Vector((math.sin(t), 0, math.cos(t))) * .46 * (.3 + .7 * e) * math.sin(b) + Vector((math.cos(t), 0, -math.sin(t))) * .08 * j * e for b in np.linspace(-1.1, 1.1, 7)], .014, mat('#a55f1c', .6)) for j in (-1, 1)]
+@f
+def milkshake():
+    v = mat('#dff4ff', .03, coat=1, alpha=.28); tour(0, 0, -1.1, [(0, 0), (.42, 0), (.44, .05), (.12, .14), (.12, .22), (.3, .32), (.55, 1.5), (.58, 1.54), (.53, 1.5), (.28, .36), (0, .34)], v); tour(0, 0, -.74, [(0, 0), (.26, .02), (.5, 1.1), (0, 1.12)], mat('#ff9cc4', .35, coat=.6, sss=.2)); w = mat('#ffffff', .45, coat=.3, sss=.25)
+    for z, r, n in ((.46, .36, 9), (.64, .25, 7), (.8, .13, 5)): [bille(r * math.cos(a), r * math.sin(a), z, .17, w) for a in np.linspace(0, TAU, n, endpoint=False)]
+    bille(0, 0, .6, .33, w); bille(0, 0, .92, .13, w); bille(.0, -.04, 1.07, .13, laque('#e8203f')); fil([(0, -.04, 1.17), (.08, -.04, 1.32), (.2, -.04, 1.38)], .016, mat('#5f8f35', .5)); fil([(.18, .1, .4), (.38, .1, 1.05), (.5, .1, 1.42)], .055, laque('#4fc3f7')); R.seed(3)
+    for k in range(22): a = R.uniform(-PI, 0); q = R.uniform(.3, .5); bille(q * math.cos(a), q * math.sin(a), .56 + .3 * (.5 - q), .025, laque(('#ff5a3c', '#ffd21e', '#4fc3f7', '#7ccb45')[k % 4]))
+@f
+def kombucha():
+    v = mat('#ffe2b0', .03, coat=1, alpha=.3); P = [(0, 0), (.42, 0), (.46, .05), (.46, 1.0), (.42, 1.15), (.2, 1.42), (.17, 1.5), (.17, 1.75), (0, 1.75)]; tour(0, 0, -1.05, P, v); tour(0, 0, -1.0, [(0, 0), (.41, 0), (.42, 1.0), (.38, 1.1), (.15, 1.36), (0, 1.36)], mat('#e0852a', .1, coat=1, alpha=.88)); cyl(0, 0, .76, .2, .16, laque('#ffffff')); tore(0, 0, .6, .19, .025, mat('#c2c9d6', .2, .9))
+    tour(0, 0, -.8, [(.468, 0), (.472, .02), (.472, .6), (.468, .62)], mat('#fff6e2', .5)); plaque(feuille(.24) if 'feuille' in globals() else fleur(.2, 5), .03, laque('#4fa83c'), (0, -.48, -.5), (0, 0, 0), .01); R.seed(5)
+    for k in range(26): a = R.uniform(-PI, 0); z = R.uniform(-.16, .1) if k % 2 else R.uniform(-1, -.84); bille(.43 * math.cos(a), .43 * math.sin(a), z, R.uniform(.016, .035), mat('#fff6dc', .1, coat=1, emi=.4))
+@f
+def honey():
+    tour(0, 0, -.95, [(0, 0), (.5, 0), (.62, .1), (.68, .5), (.62, .95), (.48, 1.1), (.48, 1.2), (0, 1.2)], mat('#ffab1a', .06, coat=1, sss=.35, emi=.12)); tour(0, 0, -.97, [(0, 0), (.53, 0), (.65, .1), (.71, .5), (.65, .97), (.51, 1.13), (.51, 1.26), (.54, 1.28)], mat('#fff1cf', .03, coat=1, alpha=.18)); tour(0, 0, -.62, [(.7, 0), (.725, .02), (.72, .34), (.695, .36)], mat('#fff6e2', .5)); plaque([(.15 * math.sin(k * PI / 3), .15 * math.cos(k * PI / 3)) for k in range(6)], .03, laque('#ff9a1f'), (0, -.73, -.45), (0, 0, 0), .01)
+    b = mat('#b8763a', .55, coat=.2); fil([(.1, 0, .2), (.75, 0, 1.25)], .05, b); d = Vector((.53, 0, .85)).normalized(); [cyl(*(Vector((.1, 0, .2)) + d * (k * .1)), .15 + .05 * math.sin(k * .8 + .3), .06, b, bev=.02, rot=(0, math.atan2(d.x, d.z), 0)) for k in range(5)]; h = mat('#ffb52e', .05, coat=1, sss=.3); fondre([bille(*(Vector((.1, 0, .2)) + d * (k * .1)), .15, h) for k in range(4)] + [bille(.1, -.04, z, .1, h) for z in np.arange(.1, .3, .05)], .025, 6, h)
 if __name__ == '__main__':
     for n, g in F.items():
         if len(A) > 1 and n not in A[1:]: continue
-        vider(); studio(1); g(); plat = n in ('egg', 'steak', 'beans', 'rice', 'cheese', 'pizza', 'lentils', 'oatmeal', 'kimchi', 'pho', 'spaghetti', 'sushi', 'curry', 'concarne', 'falafel', 'hotdog', 'poutine', 'couscous', 'salad', 'pancakes', 'donut', 'ramen', 'peas', 'sweetpotato', 'chocolate'); camera((0, -11, 9 if plat else 4), (0, 0, -.12 if n == 'pizza' else .15 if n in ('icecream', 'milk', 'garlic', 'sparkling') else -.1 if plat else 0), 100, 3.0 if n in ('icecream', 'chili') else 2.0 if n == 'pizza' else 2.85 if n in ('hotdog', 'banhmi', 'pineapple', 'coffee', 'peas', 'sweetpotato') else 2.6); rendre(f'{D}/food/{n}.webp', 320, 320, 48)
+        vider(); studio(1); g(); plat = n in ('egg', 'steak', 'beans', 'rice', 'cheese', 'pizza', 'lentils', 'oatmeal', 'kimchi', 'pho', 'spaghetti', 'sushi', 'curry', 'concarne', 'falafel', 'hotdog', 'poutine', 'couscous', 'salad', 'pancakes', 'donut', 'ramen', 'peas', 'sweetpotato', 'chocolate', 'hummus', 'dumplings', 'tofu'); camera((0, -11, 9 if plat else 4), (0, 0, -.12 if n == 'pizza' else .15 if n in ('icecream', 'milk', 'garlic', 'sparkling') else -.1 if plat else 0), 100, 3.0 if n in ('icecream', 'chili') else 2.0 if n == 'pizza' else 2.85 if n in ('hotdog', 'banhmi', 'pineapple', 'coffee', 'peas', 'sweetpotato', 'milkshake', 'croissant', 'grapes', 'honey') else 2.6); rendre(f'{D}/food/{n}.webp', 320, 320, 48)

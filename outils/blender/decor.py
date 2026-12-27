@@ -34,6 +34,13 @@ if __name__ == '__main__':
         if veut(n): vider(); studio(1); g(); camera((0, -12, 2), (0, 0, c), 100, t); rendre(f'{D}/scene/{n}.webp', 420, 420, 48)
     if veut('cushion'): vider(); studio(1); m = mat('#ff5a7e', .85, coat=0); fondre([bille(0, 0, 0, 1.3, m, (1.25, .9, .42)), bille(-1.2, 0, 0, .4, m), bille(1.2, 0, 0, .4, m)], .04, 12, m); camera((0, -12, 2), (0, 0, 0), 100, 3.8); rendre(f'{D}/scene/cushion.webp', 640, 260, 48)
     if veut('chair'): vider(); studio(1); m = mat('#c47a3a', .4, coat=.6); bloc(0, 0, .3, 3.2, 1.4, .24, m, .08); [bloc(x, y, -.35, .2, .2, 1.1, mat('#a5602a', .4, coat=.6), .05) for x in (-1.35, 1.35) for y in (-.5, .5)]; camera((0, -12, 2), (0, 0, -.2), 100, 3.8); rendre(f'{D}/scene/chair.webp', 640, 260, 48)
+    if veut('bath'):
+        import random
+        vider(); studio(1); b = laque('#ffffff'); o = tour(0, 0, -.75, [(0, 0), (.95, 0), (1.25, .2), (1.45, 1.0), (1.55, 1.05), (1.55, 1.14), (1.42, 1.14), (1.3, .95), (0, .9)], b); o.scale = (1.12, .62, 1); [bille(x, -.55, -.78, .16, mat('#ffc42e', .2, .8)) for x in (-.95, .95)]; w = mat('#ffffff', .5, coat=.2, sss=.3); e = [mat(c, .08, coat=1, alpha=.45) for c in ('#bfe9ff', '#ffd0ea')]; H = random.Random(4)
+        for k in range(46): x = -1.45 + 2.9 * (k + .5) / 46; bille(x, H.uniform(-.5, -.1), .38 + H.uniform(-.04, .16) * (1 - abs(x) / 2.2), H.uniform(.13, .24), w)
+        for k in range(12): bille(H.uniform(-1.4, 1.4), -.6, .5 + H.uniform(0, .2), H.uniform(.05, .11), e[k % 2])
+        j = laque('#ffd21e'); bille(1.05, -.62, .62, .2, j, (1.15, .9, .8)); bille(.98, -.66, .86, .14, j); bille(.84, -.7, .84, .06, laque('#ff7a2a'), (1.4, 1, .5)); bille(.92, -.79, .9, .022, laque('#2b1622'))
+        camera((0, -12, 2), (0, 0, .02), 100, 3.8); rendre(f'{D}/scene/bath.webp', 640, 340, 48)
     if veut('trumpet'):
         vider(); studio(1); m = trompette(); fil([(-1.7, 0, -.42), (-.25, 0, 0)], .085, m); tore(-.95, 0, -.45, .42, .075, m, (PI / 2, 0, 0), (1.5, 1, 1)); [cyl(-1.15 + k * .22, -.1, -.1 + k * .05, .085, .75, mat('#fff1d6', .2, .6), bev=.02) for k in range(3)]; tour(-1.85, 0, -.46, [(.16, 0), (.15, .1), (.06, .22), (.06, .3)], m, rot=(0, PI / 2 - .25, 0))
         camera((0, -12, 2), (-.1, 0, -.05), 100, 4.2); rendre(f'{D}/scene/trumpet.webp', 560, 400, 48)
