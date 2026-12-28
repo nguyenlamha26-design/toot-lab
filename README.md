@@ -6,7 +6,7 @@ Aucune installation, aucun compte, aucune bibliothèque.
 
 | Fichier | Rôle |
 |---|---|
-| `science.js` | 72 aliments, modèle du gaz, étapes de la digestion, explications |
+| `science.js` | 84 aliments, modèle du gaz, étapes de la digestion, explications |
 | `sound.js` | synthèse du son (aucun enregistrement ; réglé sur les mesures d'environ 80 vrais pets et 40 vrais rots, Wikimedia Commons et vidéos de référence : cadence, régularité, timbre, durée, aucun son copié) : la pression ouvre, le muscle referme |
 | `app.js` | repas, trajet, commandes, nuages, comparaisons de sons |
 | `rendus/` | images Blender, et `trajet.js` (chemin des aliments dans l'image) |
@@ -30,6 +30,7 @@ Les scripts de `outils/blender` réutilisent `bop-pop/outils/blender/base.py`.
 blender -b --factory-startup -P corps.py    -- ../../rendus [pip-calme organe-colon portraits trajet…]
 blender -b --factory-startup -P aliments.py -- ../../rendus [beans egg…]
 blender -b --factory-startup -P decor.py    -- ../../rendus [logo piece plant-fresh…]
+blender -b --factory-startup -P zooms.py    -- ../../rendus [teeth villi microbes…]
 blender -b --factory-startup -P partage.py  -- <chemin absolu de rendus>     (en dernier)
 ```
 

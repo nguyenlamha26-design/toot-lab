@@ -1,4 +1,4 @@
-# TOOT LAB — les 72 aliments. blender -b --factory-startup -P aliments.py -- <dossier rendus> [beans egg…]
+# TOOT LAB — les 84 aliments. blender -b --factory-startup -P aliments.py -- <dossier rendus> [beans egg…]
 import os, sys; ICI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [ICI, os.path.join(ICI, '..', '..', '..', 'bop-pop', 'outils', 'blender')]
 from base import *
 from base import arguments
@@ -439,7 +439,73 @@ def kombucha():
 def honey():
     tour(0, 0, -.95, [(0, 0), (.5, 0), (.62, .1), (.68, .5), (.62, .95), (.48, 1.1), (.48, 1.2), (0, 1.2)], mat('#ffab1a', .06, coat=1, sss=.35, emi=.12)); tour(0, 0, -.97, [(0, 0), (.53, 0), (.65, .1), (.71, .5), (.65, .97), (.51, 1.13), (.51, 1.26), (.54, 1.28)], mat('#fff1cf', .03, coat=1, alpha=.18)); tour(0, 0, -.62, [(.7, 0), (.725, .02), (.72, .34), (.695, .36)], mat('#fff6e2', .5)); plaque([(.15 * math.sin(k * PI / 3), .15 * math.cos(k * PI / 3)) for k in range(6)], .03, laque('#ff9a1f'), (0, -.73, -.45), (0, 0, 0), .01)
     b = mat('#b8763a', .55, coat=.2); fil([(.1, 0, .2), (.75, 0, 1.25)], .05, b); d = Vector((.53, 0, .85)).normalized(); [cyl(*(Vector((.1, 0, .2)) + d * (k * .1)), .15 + .05 * math.sin(k * .8 + .3), .06, b, bev=.02, rot=(0, math.atan2(d.x, d.z), 0)) for k in range(5)]; h = mat('#ffb52e', .05, coat=1, sss=.3); fondre([bille(*(Vector((.1, 0, .2)) + d * (k * .1)), .15, h) for k in range(4)] + [bille(.1, -.04, z, .1, h) for z in np.arange(.1, .3, .05)], .025, 6, h)
+@f
+def cucumber():
+    v = mat('#2f8a3c', .35, coat=.6); fil([(-1.05, .3, -.35), (-.4, .3, .1), (.35, .3, .4), (.95, .3, .5)], .36, v, rayons=[.55, 1, 1, .6]); w = mat('#6fbf5a', .4, coat=.5)
+    [fil([(-.8 + k * .5, .3 - .36 * math.cos(b), -.12 + k * .2 + .3 * math.sin(b)), (-.45 + k * .5, .3 - .36 * math.cos(b), .07 + k * .17 + .3 * math.sin(b))], .018, w) for k in range(3) for b in (-.4, .3)]
+    for x, z, a in ((-.45, -.62, .1), (.3, -.55, -.1), (.92, -.38, -.3)):
+        r = (1.3, 0, a); M = Euler(r).to_matrix(); c = Vector((x, -.45, z)); cyl(*c, .37, .13, v, bev=.03, rot=r); q = c + M @ Vector((0, 0, .055)); cyl(*q, .335, .05, mat('#d8f2a6', .3, coat=.6, sss=.3), bev=.01, rot=r)
+        for k in range(9): t = k * TAU / 9; bille(*(c + M @ Vector((.17 * math.cos(t), .17 * math.sin(t), .088))), .035, mat('#f7fbdc', .3, coat=.8), (1.5, .8, .4), (r[0], r[1], r[2]))
+@f
+def tomato():
+    m = mat('#e8311f', .15, coat=1, sss=.15); fondre([bille(-.3 + .3 * math.cos(a), .2 + .3 * math.sin(a), 0, .55, m, (1, 1, .95)) for a in np.linspace(0, TAU, 6)[:-1]], .03, 9, m); v = mat('#3f9b3a', .45, coat=.3)
+    for k in range(5): a = k * TAU / 5 + .3; fil([(-.3, .2, .54), (-.3 + .25 * math.cos(a), .2 + .25 * math.sin(a), .6), (-.3 + .5 * math.cos(a), .2 + .5 * math.sin(a), .5)], .06, v, rayons=[1, 1, .2])
+    fil([(-.3, .2, .5), (-.26, .2, .82)], .05, v)
+    r = (1.3, 0, .15); M = Euler(r).to_matrix(); c = Vector((.5, -.5, -.3)); cyl(*c, .52, .2, m, bev=.06, rot=r); cyl(*(c + M @ Vector((0, 0, .09))), .47, .05, mat('#ff8a6b', .25, coat=.8, sss=.2), bev=.015, rot=r)
+    for k in range(5): a = k * TAU / 5; bille(*(c + M @ Vector((.27 * math.cos(a), .27 * math.sin(a), .11))), .15, mat('#d9341f', .1, coat=1), (1, .8, .16), r); [bille(*(c + M @ Vector((q * math.cos(a + e), q * math.sin(a + e), .135))), .026, mat('#ffe2a0', .4)) for q, e in ((.22, .2), (.32, -.15), (.34, .2))]
+@f
+def bellpepper():
+    m = mat('#ffc21a', .15, coat=1, sss=.12); fondre([bille(.36 * math.cos(a), .32 * math.sin(a), z, r, m, (1, 1, 1.35)) for a in (.5, 2.07, 3.64, 5.2) for z, r in ((.1, .46), (-.42, .37))], .03, 10, m); v = mat('#3f9b3a', .45, coat=.4)
+    cyl(0, 0, .66, .22, .1, v, .13, .03); fil([(0, 0, .66), (.03, 0, .95), (.16, 0, 1.12)], .075, v)
+@f
+def pumpkin():
+    m = mat('#f58220', .4, coat=.6, sss=.1)
+    for k in range(10): a = k * TAU / 10 + .15; bille(.52 * math.cos(a), .52 * math.sin(a), -.15, .52, m, (.95, .95, 1.15))
+    v = mat('#7a8a35', .6); fil([(0, 0, .3), (.02, 0, .62), (.2, 0, .85)], .12, v, rayons=[1.3, .9, .8]); g = mat('#4fa83c', .45, coat=.3); bille(-.45, -.25, .55, .3, g, (1.1, .8, .22), (.3, -.3, 0)); fil([(.05, 0, .55), (.4, -.2, .7), (.55, -.3, .55), (.68, -.35, .68)], .025, g)
+@f
+def peach():
+    m = mat('#ff9f6b', .65, coat=.1, sss=.3); bille(-.13, .1, 0, .76, m, (.9, .95, 1)); bille(.13, .1, 0, .76, mat('#ff7d5e', .65, coat=.1, sss=.3), (.9, .95, 1)); fil([(0, .1, .72), (.02, .1, .95)], .045, mat('#7a5a2c', .7)); v = mat('#5cb043', .4, coat=.4); bille(.34, .05, .92, .32, v, (1.2, .5, .16), (0, -.3, 0))
+    r = (1.25, 0, .2); M = Euler(r).to_matrix(); c = Vector((.62, -.6, -.42)); bille(*c, .46, m, (1, 1, .7), r); cyl(*(c + M @ Vector((0, 0, .1))), .44, .24, mat('#ffcf6b', .25, coat=.7, sss=.3), bev=.05, rot=r); bille(*(c + M @ Vector((0, 0, .22))), .17, mat('#8a4a25', .7), (.8, 1.15, .6), r)
+@f
+def blueberries():
+    R.seed(6); m = [mat(c, .5, coat=.35) for c in ('#3f57a8', '#4b66bd', '#34488f')]
+    for k, (x, y, z) in enumerate(((-.55, .2, -.4), (.05, .3, -.42), (.62, .2, -.4), (-.28, -.35, -.45), (.34, -.35, -.44), (-.25, .1, .12), (.33, .1, .13), (.03, 0, .6))):
+        bille(x, y, z, .34, m[k % 3]); a = R.uniform(-.5, .5); n = Vector((math.sin(a), -.75, .6)).normalized(); q = n.to_track_quat('Z', 'Y').to_euler(); p = Vector((x, y, z)) + n * .325; tore(*p, .1, .032, m[2], q); bille(*p, .07, mat('#1f2c5e', .7), (1, 1, .3), q)
+    [bille(x, -.3, z, .24, mat('#5cb043', .4, coat=.4), (1.3, .5, .25), (0, a, 0)) for x, z, a in ((-.42, .72, .5), (-.75, .1, -.3))]
+@f
+def papaya():
+    p = mat('#f0a62c', .4, coat=.4); r = (0, .35, 0); bille(-.3, .35, .05, .62, p, (.9, .9, 1.45), r); bille(-.62, .35, .55, .34, mat('#8fae3a', .45, coat=.3), (.9, .9, 1), r)
+    bille(.38, -.2, -.1, .6, p, (.95, .55, 1.5), (0, .2, 0)); o = bille(.38, -.42, -.1, .56, mat('#ff7a3d', .25, coat=.7, sss=.25), (.88, .3, 1.42), (0, .2, 0)); bille(.4, -.56, -.12, .3, mat('#ffb07a', .4, coat=.5), (.7, .22, 1.6), (0, .2, 0)); n = mat('#1f1a22', .12, coat=1); R.seed(3)
+    for k in range(26): z = R.uniform(-.42, .42); x = R.uniform(-.15, .15) * (1 - abs(z)); bille(.38 + x + z * .2, -.63, -.12 + z, .055, n)
+@f
+def coconut():
+    p = mat('#6e4526', .95, coat=0); o = bille(-.4, .35, .1, .7, p); R.seed(8)
+    for k in range(60): a = R.uniform(0, TAU); b = R.uniform(-1.2, 1.2); v = Vector((math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b))); t = v.cross(Vector((.2, .1, 1))).normalized() * .14; c = Vector((-.4, .35, .1)) + v * .7; fil([c - t, c + v * .02, c + t], .014, mat('#9a6a3d', .9, coat=0))
+    r = (.95, 0, .15); M = Euler(r).to_matrix(); c = Vector((.4, -.35, -.25)); q = tour(*c, [(0, -.6), (.4, -.48), (.62, -.2), (.68, .05), (.64, .06)], p); q.rotation_euler = r; w = tour(*c, [(.65, .05), (.64, .08), (.5, .06), (.46, -.12), (.3, -.32), (0, -.4)], mat('#ffffff', .35, coat=.5, sss=.3)); w.rotation_euler = r; bille(*(c + M @ Vector((0, 0, -.14))), .43, mat('#eef7f4', .04, coat=1, alpha=.7), (1, 1, .1), r)
+@f
+def almonds():
+    R.seed(11); m = [mat(c, .55, coat=.2) for c in ('#b8713a', '#a86230', '#c58148')]
+    for k, (x, y, z, a) in enumerate(((-.6, .2, -.45, .4), (.05, .35, -.42, 2.0), (.62, .15, -.45, -.5), (-.3, -.35, -.5, 1.2), (.38, -.4, -.48, -.2), (-.22, 0, -.1, .9), (.35, .05, -.08, 2.5), (.05, -.1, .26, .3))):
+        q = Euler((.35, .2, a)); M = q.to_matrix(); o = fondre([bille(*(Vector((x, y, z)) + M @ Vector((t, 0, 0))), r, m[k % 3], (1, 1, .62), q) for t, r in ((-.12, .25), (.05, .23), (.22, .15), (.33, .08))], .02, 6, m[k % 3])
+        [fil([Vector((x, y, z)) + M @ Vector((t, s * (.2 - abs(t + .05) * .45), .165 - abs(t + .05) * .18)) for t in (-.25, -.05, .2)], .009, mat('#7e451c', .7)) for s in (-.5, 0, .5)]
+@f
+def salmon():
+    cyl(0, 0, -.55, 1.2, .1, laque('#ffffff'), 1.25, .03); s = mat('#ff8258', .3, coat=.6, sss=.25); bloc(-.05, .05, -.28, 1.5, .85, .42, s, .16, (0, 0, -.2)); g = mat('#ffc2a4', .4, coat=.4); M = Euler((0, 0, -.2)).to_matrix()
+    for k in range(6): x = -.6 + k * .23; fil([Vector((-.05, .05, -.28)) + M @ Vector(v) for v in ((x + .1, -.44, -.12), (x, -.43, .1), (x + .02, -.3, .218), (x + .14, 0, .222), (x + .02, .32, .218))], .017, g)
+    l = mat('#ffd93b', .3, coat=.7); [cyl(x, y, -.0, .24, .06, l, bev=.02, rot=(.25, .1, 0)) or cyl(x, y - .01, .034, .19, .02, mat('#fff3a6', .3, coat=.7, sss=.3), bev=.005, rot=(.25, .1, 0)) for x, y in ((-.25, .1), (.12, .02))]; v = mat('#4fa83c', .5); fil([(.4, -.1, 0), (.62, -.25, .08), (.85, -.3, .02)], .02, v); [bille(.45 + k * .055, -.14 - k * .025 + .05 * (-1) ** k, .06, .05, v, (.5, 1.3, .5)) for k in range(8)]
+    [fil([(.35 + k * .13, -.75 + .1 * k, -.46), (.75 + k * .12, -.55 + .1 * k, -.44)], .045, mat('#5cb043', .4, coat=.5)) for k in range(3)]
+@f
+def fries():
+    R.seed(5); m = [mat(c, .5, coat=.3) for c in ('#ffcf4a', '#f7bd35', '#ffd96b')]
+    for k in range(26): x = -.55 + (k % 9) * .14; y = -.12 + .15 * (k // 9); bloc(x * 1.05, y, .32 + R.uniform(-.12, .3), .115, .115, 1.15, m[k % 3], .02, (R.uniform(-.1, .1), x * .35 + R.uniform(-.08, .08), R.uniform(0, 1)))
+    r = laque('#e8311f'); plaque([(-.52, -1.05), (.52, -1.05), (.74, .18), (.4, .02), (0, -.06), (-.4, .02), (-.74, .18)], .08, r, (0, -.28, 0), bev=.03); plaque([(-.52, -1.05), (.52, -1.05), (.74, .45), (-.74, .45)], .08, r, (0, .34, 0), bev=.03); bloc(0, .03, -.98, 1.02, .55, .1, r, .03); cyl(0, -.34, -.5, .24, .04, mat('#ffd21e', .3, coat=.6), bev=.01, rot=(PI / 2, 0, 0))
+@f
+def springrolls():
+    cyl(0, 0, -.55, 1.15, .1, laque('#2f9c95'), 1.2, .03); m = [mat(c, .45, coat=.5) for c in ('#d99140', '#c97f30')]
+    for k, (x, y, z) in enumerate(((-.36, .1, -.32), (.02, .05, -.32), (.4, 0, -.32), (-.17, .06, .0), (.21, .0, .0))):
+        a = Vector((.12, -.62, 0)); fil([Vector((x, y, z)) - a, Vector((x, y, z)) - a * .8, Vector((x, y, z)) + a * .8, Vector((x, y, z)) + a], .185, m[k % 2], rayons=[.8, 1, 1, .82]); e = Vector((x, y, z)) + a * 1.13; [tore(*(e + Vector((0, -.03 * j, 0))), .12 - .055 * j, .025, m[1 - k % 2], (PI / 2, 0, .2)) for j in range(2)]
+    s = Vector((.82, -.42, -.4)); tour(*s, [(0, 0), (.22, 0), (.29, .2), (.26, .2), (.2, .08)], laque('#ffffff')); cyl(*(s + Vector((0, 0, .15))), .24, .03, mat('#e8451f', .1, coat=1), bev=.01); [bille(-.75 + .12 * k, -.45 - .05 * k, -.42, .13, mat('#5cb043', .45, coat=.3), (1.2, .8, .3), (.2, .2, k)) for k in range(3)]
 if __name__ == '__main__':
     for n, g in F.items():
         if len(A) > 1 and n not in A[1:]: continue
-        vider(); studio(1); g(); plat = n in ('egg', 'steak', 'beans', 'rice', 'cheese', 'pizza', 'lentils', 'oatmeal', 'kimchi', 'pho', 'spaghetti', 'sushi', 'curry', 'concarne', 'falafel', 'hotdog', 'poutine', 'couscous', 'salad', 'pancakes', 'donut', 'ramen', 'peas', 'sweetpotato', 'chocolate', 'hummus', 'dumplings', 'tofu'); camera((0, -11, 9 if plat else 4), (0, 0, -.12 if n == 'pizza' else .15 if n in ('icecream', 'milk', 'garlic', 'sparkling') else -.1 if plat else 0), 100, 3.0 if n in ('icecream', 'chili') else 2.0 if n == 'pizza' else 2.85 if n in ('hotdog', 'banhmi', 'pineapple', 'coffee', 'peas', 'sweetpotato', 'milkshake', 'croissant', 'grapes', 'honey') else 2.6); rendre(f'{D}/food/{n}.webp', 320, 320, 48)
+        vider(); studio(1); g(); plat = n in ('egg', 'steak', 'beans', 'rice', 'cheese', 'pizza', 'lentils', 'oatmeal', 'kimchi', 'pho', 'spaghetti', 'sushi', 'curry', 'concarne', 'falafel', 'hotdog', 'poutine', 'couscous', 'salad', 'pancakes', 'donut', 'ramen', 'peas', 'sweetpotato', 'chocolate', 'hummus', 'dumplings', 'tofu', 'salmon', 'springrolls', 'almonds'); camera((0, -11, 9 if plat else 4), (0, 0, -.12 if n == 'pizza' else .15 if n in ('icecream', 'milk', 'garlic', 'sparkling') else -.1 if plat else 0), 100, 3.0 if n in ('icecream', 'chili') else 2.0 if n == 'pizza' else 2.85 if n in ('hotdog', 'banhmi', 'pineapple', 'coffee', 'peas', 'sweetpotato', 'milkshake', 'croissant', 'grapes', 'honey') else 2.6); rendre(f'{D}/food/{n}.webp', 320, 320, 48)

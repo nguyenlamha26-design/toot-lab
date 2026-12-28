@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>TOOT LAB — Feed Pip, hear the science of farts and burps</title>
-  <meta name="description" content="A free fart simulator that teaches digestion: feed Pip 72 foods, follow the meal through a 3D body, hear 56 kinds of toots and burps, and learn exactly why they sounded and smelled that way.">
+  <meta name="description" content="A free fart simulator that teaches digestion: feed Pip 84 foods, follow the meal through a 3D body, hear 56 kinds of toots and burps, and learn exactly why they sounded and smelled that way.">
   <meta name="theme-color" content="#ffcf4a">
   <meta property="og:image" content="https://nguyenlamha26-design.github.io/toot-lab/rendus/partage.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -20,10 +20,10 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TOOT LAB">
   <meta property="og:title" content="TOOT LAB — Feed Pip, hear the science of farts and burps">
-  <meta property="og:description" content="A free fart simulator that teaches digestion: feed Pip 72 foods, follow the meal through a 3D body, hear 56 kinds of toots and burps, and learn exactly why they sounded and smelled that way.">
+  <meta property="og:description" content="A free fart simulator that teaches digestion: feed Pip 84 foods, follow the meal through a 3D body, hear 56 kinds of toots and burps, and learn exactly why they sounded and smelled that way.">
   <meta property="og:url" content="https://nguyenlamha26-design.github.io/toot-lab/">
   <meta property="og:locale" content="en_CA">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"TOOT LAB","url":"https://nguyenlamha26-design.github.io/toot-lab/","description":"A free fart simulator that teaches digestion: feed Pip 72 foods, follow the meal through a 3D body, hear 56 kinds of toots and burps, and learn exactly why they sounded and smelled that way.","inLanguage":["en"],"applicationCategory":"EducationalApplication","operatingSystem":"Web","browserRequirements":"Navigateur web récent","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"},"author":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"creator":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"isPartOf":{"@type":"WebSite","name":"Univers créatif de Lam Ha","url":"https://nguyenlamha26-design.github.io/univers-creatif/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"TOOT LAB","url":"https://nguyenlamha26-design.github.io/toot-lab/","description":"A free fart simulator that teaches digestion: feed Pip 84 foods, follow the meal through a 3D body, hear 56 kinds of toots and burps, and learn exactly why they sounded and smelled that way.","inLanguage":["en"],"applicationCategory":"EducationalApplication","operatingSystem":"Web","browserRequirements":"Navigateur web récent","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"},"author":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"creator":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"isPartOf":{"@type":"WebSite","name":"Univers créatif de Lam Ha","url":"https://nguyenlamha26-design.github.io/univers-creatif/"}}</script>
   <link rel="sitemap" type="application/xml" href="https://nguyenlamha26-design.github.io/toot-lab/sitemap.xml">
   <!-- SEO:fin -->
 </head>
@@ -62,8 +62,11 @@
 
         <div class="view" id="view-trip" hidden>
           <ol id="dots" aria-hidden="true"></ol>
-          <div id="stop" aria-live="polite"><h2 id="stop-name" tabindex="-1"></h2><p class="time" id="stop-time"></p><p id="stop-text"></p><p class="now" id="stop-now"></p></div>
-          <div class="actions"><button type="button" class="main" id="next">Next stop</button><button type="button" id="skip">Skip to the gas</button></div>
+          <div id="stop" aria-live="polite"><h2 id="stop-name" tabindex="-1"></h2><p class="time" id="stop-time"></p><div class="close"><img id="zoom" alt="" width="480" height="480"><p id="stop-text"></p></div><p class="now" id="stop-now"></p></div>
+          <div class="actions"><button type="button" class="main" id="next">Next stop</button><button type="button" id="back">Back</button><button type="button" id="rumble" hidden>Hear the growl</button><button type="button" id="skip">Skip to the gas</button></div>
+          <div id="meal"><h3>Where the meal is now</h3><p class="key"><span class="whole">Whole</span><span class="cut">Cut up</span><span class="body">Taken in by the body</span><span class="bugs">Eaten by bacteria</span></p><div id="meal-bars"></div></div>
+          <h3>At work here</h3>
+          <ul id="team"></ul>
         </div>
 
         <div class="view" id="view-toot" hidden>
@@ -125,6 +128,15 @@
       <h2>From bite to toot</h2>
       <p class="lead">The whole trip takes from about half a day to three days. Gas joins in twice: air you swallow at the top, and gas that bacteria make near the end.</p>
       <ol id="tour"></ol>
+      <h3 class="ask">Good questions</h3>
+      <div class="qa">
+        <details><summary>Why does my belly growl?</summary><p>Between meals, strong cleaning waves sweep the gut about every hour and a half or more. They squeeze air and liquid through narrow places. It can happen without hunger too.</p></details>
+        <details><summary>Why does the stomach not digest itself?</summary><p>A thick layer of mucus and a little bicarbonate keep the acid away from the wall. The lining also replaces its cells every few days.</p></details>
+        <details><summary>Why do I need the toilet after a meal?</summary><p>When the stomach stretches, it signals the large intestine to make room. This is the gastrocolic reflex. What comes out is from earlier meals, not the one you just ate.</p></details>
+        <details><summary>Why is it brown?</summary><p>Old red blood cells give bile its yellow-green pigment. Bacteria in the large intestine turn that pigment brown.</p></details>
+        <details><summary>Why does corn come out looking whole?</summary><p>The yellow skin is made of cellulose, which our enzymes cannot cut. The soft inside has usually been digested. Chewing well breaks the skin.</p></details>
+        <details><summary>Where does the gas go if I hold it in?</summary><p>Some of it passes into the blood and leaves through the lungs. The rest waits, and usually finds its way out later.</p></details>
+      </div>
     </section>
 
     <section class="band cream" id="facts">
@@ -136,7 +148,7 @@
       </ul>
       <p>Beans, vegetables, fruit and whole grains feed helpful bacteria, so a bit of gas is no reason to avoid them. Adding fibre slowly gives your gut time to adapt. See a health professional if gas comes with lasting pain, blood, weight loss you cannot explain, or a change in bowel habits that does not go away.</p>
       <details><summary>Sources, and what is simplified</summary>
-        <p>Gas amounts, pitch and the smell score come from a small model made for this page. They compare foods with each other and do not measure a real person. Every sound is computed on your device from the pressure, muscle and moisture values, with ranges measured on real ones, and with no recordings.</p>
+        <p>Gas amounts, pitch and the smell score come from a small model made for this page. They compare foods with each other and do not measure a real person. Grams are rough figures for a usual portion, and the bars that follow the meal are an illustration. Every sound is computed on your device from the pressure, muscle and moisture values, with ranges measured on real ones, and with no recordings.</p>
         <ul>
           <li><a href="https://www.niddk.nih.gov/health-information/digestive-diseases/gas-digestive-tract/eating-diet-nutrition">NIDDK: diet and gas in the digestive tract</a></li>
           <li><a href="https://www.hopkinsmedicine.org/healthlibrary/conditions/adult/digestive_disorders/gas_in_the_digestive_tract_85,P00369">Johns Hopkins Medicine: gas in the digestive tract</a></li>
@@ -154,6 +166,11 @@
           <li><a href="https://lpi.oregonstate.edu/mic/food-beverages/cruciferous-vegetables">Linus Pauling Institute: cruciferous vegetables</a></li>
           <li><a href="https://www.cuh.nhs.uk/patient-information/resistant-starch">Cambridge University Hospitals: resistant starch</a></li>
           <li><a href="https://pubmed.ncbi.nlm.nih.gov/24840380/">Transit times measured by capsule (2014)</a></li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/24694282/">Surface area of the digestive tract, revisited (2014)</a></li>
+          <li><a href="https://vivo.colostate.edu/hbooks/pathphys/digestion/stomach/emptying.html">Colorado State University: how the stomach empties</a></li>
+          <li><a href="https://vivo.colostate.edu/hbooks/pathphys/digestion/stomach/mmcomplex.html">Colorado State University: the cleaning wave and growling</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8917926">Fluid entering and leaving the gut each day</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4500995">What stool is made of: a review (2015)</a></li>
           <li><a href="https://whyy.org/segments/there-is-physics-in-every-fart/">WHYY: there is physics in every fart</a></li>
         </ul>
       </details>

@@ -12,7 +12,7 @@ const face = (f) => { $('#body').src = `rendus/pip/${f}.webp`; };
 const sound = (t) => { const d = playToot(t, muted ? 0 : volume); return d; };
 
 // ---- meal
-const AISLES = { All: null, Vegetables: 'beans lentils broccoli cauliflower cabbage asparagus onion garlic mushrooms corn potato sprouts peas sweetpotato artichoke carrot beetroot tofu kimchi', Fruit: 'apple prunes watermelon mango banana avocado durian pear cherries pineapple strawberries grapes kiwi orange', Meals: 'pizza burger pho ramen dumplings hummus croissant spaghetti sushi tacos curry concarne falafel hotdog poutine banhmi couscous salad pancakes bread rice oatmeal steak egg chili', 'Dairy and treats': 'milk yogurt cheese icecream soda sparkling kombucha coffee milkshake honey chocolate donut gum popcorn' };
+const AISLES = { All: null, Vegetables: 'beans lentils broccoli cauliflower cabbage asparagus onion garlic mushrooms corn potato sprouts peas sweetpotato artichoke carrot beetroot tofu cucumber tomato bellpepper pumpkin kimchi', Fruit: 'apple prunes watermelon mango banana avocado durian pear cherries pineapple strawberries grapes kiwi orange peach blueberries papaya coconut', Meals: 'pizza burger pho ramen dumplings springrolls hummus croissant salmon fries spaghetti sushi tacos curry concarne falafel hotdog poutine banhmi couscous salad pancakes bread rice oatmeal steak egg chili', 'Dairy and treats': 'milk yogurt cheese icecream soda sparkling kombucha coffee milkshake honey chocolate donut gum popcorn almonds' };
 for (const [n, L] of Object.entries(AISLES)) { const b = el('button', { type: 'button', textContent: n }); b.setAttribute('aria-pressed', !L); b.onclick = () => { for (const c of $('#aisles').children) c.setAttribute('aria-pressed', c === b); for (const k in FOODS) $('#food-' + k).hidden = !!L && !L.split(' ').includes(k); }; $('#aisles').append(b); }
 for (const [id, f] of Object.entries(FOODS)) {
   const b = el('button', { type: 'button', id: 'food-' + id }, el('img', { src: `rendus/food/${id}.webp`, alt: '', width: 320, height: 320, loading: 'lazy' }), f.name);
@@ -40,15 +40,20 @@ function show(id, focus) {
 STOPS.forEach(() => $('#dots').append(el('li')));
 $('#eat').onclick = () => { gas = digest(plate, body()); stop = 0; show('view-trip', '#stop-name'); drawStop(); };
 $('#next').onclick = () => { if (++stop < STOPS.length) drawStop(); else arrive(); };
+$('#back').onclick = () => { if (stop > 0) { stop--; drawStop(); } else $('#again').click(); };
 $('#skip').onclick = () => { stop = STOPS.length; arrive(); };
 function drawStop() {
   const s = STOPS[stop], b = body(); timers.forEach(clearTimeout); timers = [];
-  $('#stop-name').textContent = s.name; $('#stop-time').textContent = 'Takes ' + s.time; if (s.id === 'rectum') $('#stop-time').textContent = 'Leaves ' + s.time;
-  $('#stop-text').textContent = s.text(); $('#stop-now').textContent = s.now(gas, b); $('#next').textContent = stop === STOPS.length - 1 ? 'To the controls' : 'Next stop';
-  [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i <= stop)); $('#clock').hidden = false; $('#clock').textContent = `Stop ${stop + 1} of ${STOPS.length}`;
-  organ(s.id === 'mouth' ? null : s.id); face(s.id === 'mouth' ? 'mange' : 'calme'); travel(s.path);
+  $('#stop-name').textContent = s.name; $('#stop-time').textContent = s.time; $('#stop-text').textContent = s.text; $('#stop-now').textContent = s.now(gas, b); $('#next').textContent = stop === STOPS.length - 1 ? 'To the controls' : 'Next stop'; $('#back').textContent = stop ? 'Back' : 'Change the meal';
+  $('#zoom').src = `rendus/zoom/${s.zoom || s.id}.webp`; $('#team').replaceChildren(...s.team.map(([a, c]) => el('li', {}, el('b', { textContent: a }), ' ' + c))); $('#rumble').hidden = !s.rumble; if (STOPS[stop + 1]) new Image().src = `rendus/zoom/${STOPS[stop + 1].zoom || STOPS[stop + 1].id}.webp`;
+  const M = mealAt(gas, s.id), any = M.some((m) => m.grams); $('#meal').hidden = !any;
+  $('#meal-bars').replaceChildren(...M.filter((m) => m.grams).map((m) => { const say = [['whole', 'whole'], ['cut', 'cut up'], ['body', 'taken in'], ['bugs', 'eaten by bacteria']].map(([k, w]) => [k, w, Math.round(m[k] * 100)]).filter((x) => x[2]); return el('div', {}, el('span', { textContent: m.name }), el('small', { textContent: m.grams + ' g' }), el('span', { className: 'bar' }, ...say.map(([k, , v]) => { const i = el('i', { className: k }); i.style.width = v + '%'; return i; })), el('span', { className: 'sr', textContent: say.map(([, w, v]) => `${v}% ${w}`).join(', ') })); }));
+  [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i <= stop)); $('#clock').hidden = false; $('#clock').textContent = `Stop ${stop + 1} of ${STOPS.length}, ${s.clock(gas)}`;
+  if (matchMedia('(max-width:820px)').matches) scrollTo({ top: 0, behavior: 'instant' });
+  organ(s.organ); face(s.id === 'teeth' ? 'mange' : 'calme'); travel(s.path);
   if (s.burp && s.burp(gas)) later(() => { const l = roll(), t = makeBurp(gas, { ...burpResponse(gas, l), move: 'steady' }, 'open', l); gas.upLeft -= t.ml; perform(t); collect(t); }, 1500);
 }
+$('#rumble').onclick = () => { sound({ move: 'wobble', push: .2, tight: .2, pitch: 30, bursts: 3, rough: .5, water: .8, seat: 'bath', dur: 2.2 + Math.random(), seed: Math.floor(Math.random() * 1e9) }); word('grrrowwwl', 2.6); };
 function organ(id) { const o = $('#organ'); o.hidden = !id; if (id) o.src = `rendus/organs/${id}.webp`; $('#pip').classList.toggle('focus', !!id); }
 function arrive() { timers.forEach(clearTimeout); timers = []; organ(null); face('force'); $('#clock').hidden = true; travel('rectum', true); $('#result').hidden = $('#see').hidden = true; setRadio('way', 'toot'); setWay(); show('view-toot', '#toot-title'); later(() => face('calme'), 1400); }
 
@@ -112,6 +117,7 @@ function collection() { const K = [...Object.entries(KINDS), ...Object.entries(B
 
 // ---- food and gas travelling through the window
 const cv = $('#food'), cx = cv.getContext('2d'); let route = null, t0 = 0, resting = false, raf = 0;
+PATHS.duodenum = [...PATHS.stomach.slice(-6), ...PATHS.small.slice(0, 7)];
 const pics = {}; const pic = (k) => pics[k] || (pics[k] = Object.assign(new Image(), { src: `rendus/food/${k}.webp`, onload: () => paint() }));
 function travel(path, still) { route = path; resting = !!still; t0 = performance.now(); if (path === 'mouth') plate.forEach(pic); cancelAnimationFrame(raf); if (calm.matches || !path) paint(); else raf = requestAnimationFrame(loop); }
 function loop() { paint(); if (route && !document.hidden) raf = requestAnimationFrame(loop); }
@@ -126,7 +132,7 @@ function paint() {
   if (route === 'colon' || route === 'rectum') bubbles(PATHS.colon, gas.left, time, W, H);
   if (route === 'rectum' || route === 'stomach') bubbles(PATHS.stomach, gas.upLeft * .7, time, W, H);
   if (resting) return;
-  const n = route === 'oesophagus' ? 4 : 9, col = { oesophagus: '#8c3b1c', stomach: '#ffd98a', small: '#ffe39a', colon: '#7a4320', rectum: '#7a4320' }[route];
+  const n = route === 'oesophagus' ? 4 : 9, col = { oesophagus: '#8c3b1c', stomach: '#ffd98a', duodenum: '#e8d25a', small: '#ffe39a', colon: '#7a4320', rectum: '#7a4320' }[route];
   for (let i = 0; i < n; i++) { const lead = Math.min(1, s / 2.2), u = route === 'oesophagus' ? (s * .6 + i * .07) % 1.15 : Math.max(0, lead - i * (route === 'stomach' ? .11 : .055)); if (u > 1) continue; const [x, y] = at(P, u), wob = Math.sin(time * 5 + i * 1.7); dot(x * W + (route === 'stomach' ? wob * W * .02 : 0), y * H + (route === 'stomach' ? Math.cos(time * 4 + i) * H * .012 : 0), W * (route === 'stomach' ? .017 : .013) * (1 + .12 * wob), col, '#3a1510'); }
 }
 addEventListener('resize', paint);
@@ -144,9 +150,7 @@ const PAIRS = [
   ['cushion', 'Soft or hard seat?', 'Foam swallows high frequencies. Wood vibrates along and makes everyone turn around.', ['Cushion', { seat: 'cushion' }], ['Bench', { seat: 'chair' }]],
 ];
 $('#pairs').append(...PAIRS.map(([img, h, p, ...ab]) => el('div', { className: 'pair' }, el('img', { src: `rendus/${FOODS[img] ? 'food' : 'scene'}/${img}.webp`, alt: '', loading: 'lazy' }), el('div', {}, el('h3', { textContent: h }), el('p', { textContent: p }), el('div', {}, ...ab.map(([n, o]) => { const b = el('button', { type: 'button', textContent: n }); b.setAttribute('aria-label', `Hear it: ${n.toLowerCase()}`); b.onclick = () => sound({ ...base, ...o, seed: 4242 }); return b; }))))));
-const TOUR = [['oesophagus', 'Mouth and oesophagus', 'About a minute'], ['stomach', 'Stomach', '2 to 5 hours'], ['liver', 'Liver, gallbladder, pancreas', 'Working all the while'], ['small-intestine', 'Small intestine', '2 to 6 hours'], ['colon', 'Large intestine', '10 to 59 hours'], ['rectum', 'Rectum and anus', 'Until it is a good moment']];
-const TEXT = { oesophagus: 'You chew, you swallow, and a wave of muscle carries the food down. A little air rides along.', stomach: 'Acid and churning make a soup. Extra air and fizz usually leave upwards, as a burp.', liver: 'They never touch the food. They send in bile, which breaks up fat, and enzymes, which cut everything into small pieces.', 'small-intestine': 'Sugars, protein and fat pass into the blood. What has no matching enzyme, like raffinose, moves on.', colon: 'Bacteria ferment the leftovers into useful fatty acids, and gas. Some gas goes into the blood and is breathed out. The rest heads for the exit.', rectum: 'Nerves check whether it is gas or something else. You relax the outer muscle, gas rushes out, and the opening flutters.' };
-$('#tour').append(...TOUR.map(([id, n, t]) => el('li', {}, el('img', { src: `rendus/organs/${id}-portrait.webp`, alt: '', loading: 'lazy' }), el('div', {}, el('h3', { textContent: n }), el('b', { textContent: t }), el('p', { textContent: TEXT[id] })))));
+$('#tour').append(...STOPS.map((s) => el('li', {}, el('img', { src: `rendus/zoom/${s.zoom || s.id}.webp`, alt: '', loading: 'lazy', width: 480, height: 480 }), el('div', {}, el('h3', { textContent: s.name }), el('b', { textContent: s.time }), el('p', { textContent: s.text })))));
 
 // ---- volume
 const setVol = () => { $('#vol').value = volume * 100; $('#mute').textContent = muted || !volume ? 'Sound off' : 'Sound on'; $('#mute').setAttribute('aria-pressed', muted); if (gainNode) gainNode.gain.value = muted ? 0 : volume; };
